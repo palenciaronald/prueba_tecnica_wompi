@@ -45,8 +45,8 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T028 [US5] Test con lote alterado en `tests/test_monitoring.py` y reglas de acción en `reports/monitoring_plan.md`
 
 ## Phase 7: US4 Interfaz (P2)
-- [ ] T029 [US4] `app/streamlit_app.py`: CSV o registro nuevo (desplegable), descarga, confianza, revisión y monitoreo; usa `predict_frame`
-- [ ] T030 [US4] Test de paridad con el CLI en `tests/test_parity.py`
+- [X] T029 [US4] `app/streamlit_app.py`: CSV o registro nuevo (desplegable), descarga, confianza, revisión y monitoreo; usa `predict_frame`
+- [X] T030 [US4] Test de paridad con el CLI en `tests/test_parity.py`
 
 ## Phase 8: US6 Publicación (P3)
 - [ ] T031 [US6] `.github/workflows/ci.yml`: uv, ruff y pytest en cada push y PR
