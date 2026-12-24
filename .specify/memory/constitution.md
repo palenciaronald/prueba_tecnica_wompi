@@ -72,7 +72,8 @@ Razón: un extra no compensa un requisito que no corre.
 
 - Spec Kit: specify → clarify → plan → tasks → implement.
 - Fases de ciencia de datos con los agentes de `.claude/agents/`, en secuencia y con
-  aprobación humana entre fases.
+  aprobación humana entre fases. En la primera iteración el autor
+  autoriza correrlas seguidas; MUST detenerse ante un NO-GO y revisar resultados al final.
 - Entregables: repositorio público, informe técnico (resultados, literatura y marco de
   actuación), presentación de máximo 5 diapositivas y demo en Streamlit.
 - Fecha de entrega: 2026-12-29.
@@ -83,4 +84,4 @@ Esta constitution prevalece sobre las demás guías del repositorio. Un cambio r
 aprobación del autor y sube la versión: MAJOR si quita o redefine un principio, MINOR si
 añade uno y PATCH si solo aclara. Cada plan y revisión MUST verificar su cumplimiento.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24
+**Version**: 1.0.1 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24
