@@ -1,0 +1,54 @@
+name: deploy
+
+# Publishes the model artifacts to S3 on push to main. Skipped (not failed) when the repository
+# variables AWS_ROLE_ARN and S3_BUCKET are not set. Authentication is OIDC; no stored keys.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run pytest
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check cloud configuration
+        id: cfg
+        run: |
+          if [ -z "$AWS_ROLE_ARN" ] || [ -z "$S3_BUCKET" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "AWS_ROLE_ARN or S3_BUCKET not set: skipping publication."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Read model version
+        id: ver
+        if: steps.cfg.outputs.enabled == 'true'
+        run: echo "version=$(python3 -c "import json;print(json.load(open('models/metadata.json'))['version'])")" >> "$GITHUB_OUTPUT"
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.cfg.outputs.enabled == 'true'
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Upload artifacts
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          aws s3 cp models/ "s3://${S3_BUCKET}/models/${{ steps.ver.outputs.version }}/" --recursive --exclude ".gitkeep"
+          aws s3 cp config/ "s3://${S3_BUCKET}/config/${{ steps.ver.outputs.version }}/" --recursive

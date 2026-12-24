@@ -49,9 +49,9 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T030 [US4] Test de paridad con el CLI en `tests/test_parity.py`
 
 ## Phase 8: US6 Publicación (P3)
-- [ ] T031 [US6] `.github/workflows/ci.yml`: uv, ruff y pytest en cada push y PR
-- [ ] T032 [US6] `.github/workflows/deploy.yml`: en push a main, OIDC y subida a `s3://$BUCKET/{models,config}/<version>/`; se omite si faltan las variables
-- [ ] T033 [US6] `infra/cloudformation.yaml` (bucket privado, proveedor y rol OIDC limitado a main, alerta de presupuesto) e instrucciones en `infra/README.md`; NO desplegar
+- [X] T031 [US6] `.github/workflows/ci.yml`: uv, ruff y pytest en cada push y PR
+- [X] T032 [US6] `.github/workflows/deploy.yml`: en push a main, OIDC y subida a `s3://$BUCKET/{models,config}/<version>/`; se omite si faltan las variables
+- [X] T033 [US6] `infra/cloudformation.yaml` (bucket privado, proveedor y rol OIDC limitado a main, alerta de presupuesto) e instrucciones en `infra/README.md`; NO desplegar
 
 ## Phase 9: Entregables y cierre
 - [ ] T034 [P] Diagramas C4 en `docs/architecture/{context,containers,components}.md`, AWS, distinguiendo desplegado de diseñado, con Glue, Athena y predicciones particionadas
