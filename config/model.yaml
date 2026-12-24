@@ -10,9 +10,15 @@ optuna:
   top_k: 3
   n_trials: 20
   timeout_seconds: 300
+features:
+  reference_year: 2020        # latest year present in the training data
+  city_center: [30.2672, -97.7431]   # downtown Austin (public coordinates)
+  min_category_count: 30      # rarer cities / home types are grouped as "other"
+  geo_clusters: 12
+  clip_quantiles: [0.005, 0.995]
 text:
-  tfidf_max_features: 300
-  svd_components: 30
+  tfidf_max_features: 2000
+  svd_components: 40
 artifacts:
   model_path: models/model.joblib
   metadata_path: models/metadata.json

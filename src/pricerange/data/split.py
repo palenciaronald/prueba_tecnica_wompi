@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -16,3 +17,12 @@ def make_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         df, y, test_size=cfg["test_size"], stratify=y, random_state=cfg["seed"]
     )
     return x_train, x_test
+
+
+def make_folds(y: pd.Series) -> list[tuple]:
+    """Stratified K-fold indices (positional) over the training partition; identical for all models."""
+    from sklearn.model_selection import StratifiedKFold
+
+    cfg = load_config("data")
+    skf = StratifiedKFold(n_splits=cfg["cv_folds"], shuffle=True, random_state=cfg["seed"])
+    return list(skf.split(np.zeros(len(y)), y))
