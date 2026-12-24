@@ -1,4 +1,4 @@
 # Assumptions: over/under-estimation cost the same; cost grows with rank distance.
 review_capacity: 0.30
 always_review_classes: ["650000+"]
-confidence_threshold: null   # set after calibration review (T016/T025)
+confidence_threshold: 0.4657   # set after calibration review (T016/T025)

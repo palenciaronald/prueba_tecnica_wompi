@@ -24,7 +24,7 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T013 [US2] Torneo en `src/pricerange/modeling/tournament.py`: baselines (mayoritaria, vecinos por ubicación), logística multinomial y ordinal, ridge redondeada, random forest, extra trees, LightGBM, XGBoost, CatBoost, variantes ordinales, con y sin texto; mismos folds
 - [X] T014 [US2] Optuna sobre los 3 mejores, intentos y tiempo límite en `config/model.yaml`; ablación de grupos de features
 - [X] T015 [US2] Agente modeling-tournament: `notebooks/04_model_tournament.ipynb` y `reports/04_modeling.md` con tabla completa y regla de selección de research.md
-- [ ] T016 [US2] Agente evaluation-business: test una sola vez, calibración, segmentos, SHAP y error por rango en `notebooks/05_evaluation.ipynb` y `reports/05_evaluation.md`
+- [X] T016 [US2] Agente evaluation-business: test una sola vez, calibración, segmentos, SHAP y error por rango en `notebooks/05_evaluation.ipynb` y `reports/05_evaluation.md`
 
 ## Phase 4: US1 Entrenar y predecir (P1) - cierra el nivel 1
 - [ ] T017 [US1] Entrenamiento y metadata (data-model.md, Metadata) en `src/pricerange/modeling/train.py`
