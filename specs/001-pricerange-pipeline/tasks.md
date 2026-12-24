@@ -34,11 +34,11 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T021 [US1] Entrenar y guardar `models/model.joblib` (< 50 MB) y `models/metadata.json`
 - [X] T022 [US1] `README.md` con las 8 secciones del enunciado y declaración de uso de IA (Claude Code y Kiro, tipo de uso y flujo)
 - [X] T023 [US1] Diagrama batch de una página con supuestos en `docs/architecture/system_batch.pdf` (y su fuente)
-- [ ] T024 [US1] Validar quickstart.md en un clon limpio en un directorio temporal
+- [X] T024 [US1] Validar quickstart.md en un clon limpio en un directorio temporal
 
 ## Phase 5: US3 Decisión (P2)
-- [ ] T025 [US3] Regla de revisión (SC-004) en `src/pricerange/decision/policy.py`, `config/decision.yaml` y `tests/test_policy.py`
-- [ ] T026 [US3] Curva cobertura vs. acierto y marco de actuación en `reports/decision_framework.md`
+- [X] T025 [US3] Regla de revisión (SC-004) en `src/pricerange/decision/policy.py`, `config/decision.yaml` y `tests/test_policy.py`
+- [X] T026 [US3] Curva cobertura vs. acierto y marco de actuación en `reports/decision_framework.md`
 
 ## Phase 6: US5 Monitoreo (P2)
 - [ ] T027 [US5] PSI, CSI, alertas y desempeño rezagado en `src/pricerange/monitoring/`, umbrales en `config/monitoring.yaml`
