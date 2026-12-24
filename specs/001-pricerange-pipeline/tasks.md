@@ -41,8 +41,8 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T026 [US3] Curva cobertura vs. acierto y marco de actuación en `reports/decision_framework.md`
 
 ## Phase 6: US5 Monitoreo (P2)
-- [ ] T027 [US5] PSI, CSI, alertas y desempeño rezagado en `src/pricerange/monitoring/`, umbrales en `config/monitoring.yaml`
-- [ ] T028 [US5] Test con lote alterado en `tests/test_monitoring.py` y reglas de acción en `reports/monitoring_plan.md`
+- [X] T027 [US5] PSI, CSI, alertas y desempeño rezagado en `src/pricerange/monitoring/`, umbrales en `config/monitoring.yaml`
+- [X] T028 [US5] Test con lote alterado en `tests/test_monitoring.py` y reglas de acción en `reports/monitoring_plan.md`
 
 ## Phase 7: US4 Interfaz (P2)
 - [ ] T029 [US4] `app/streamlit_app.py`: CSV o registro nuevo (desplegable), descarga, confianza, revisión y monitoreo; usa `predict_frame`
