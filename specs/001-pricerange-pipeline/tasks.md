@@ -16,14 +16,14 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 
 ## Phase 3: US2 Ciencia de datos (P1; va primero porque define el modelo)
 **Prueba**: notebooks ejecutados de principio a fin, con conclusiones, sin filas crudas en las salidas.
-- [ ] T008 [US2] Agente business-understanding: `notebooks/01_business.ipynb` y `reports/01_business_understanding.md`
-- [ ] T009 [US2] Agente data-understanding: `notebooks/02_data_understanding.ipynb` (variable respuesta, faltantes, atípicos, geografía, texto, leakage) y `reports/02_data_understanding.md`
-- [ ] T010 [US2] Features (limpieza, ratios, geográficas, señales y texto) en `src/pricerange/features/`
-- [ ] T011 [US2] Agente data-preparation: `notebooks/03_data_preparation.ipynb` y `reports/03_data_preparation.md`
-- [ ] T012 [US2] Métricas de FR-007 en `src/pricerange/evaluation/metrics.py` y sus tests en `tests/test_metrics.py`
-- [ ] T013 [US2] Torneo en `src/pricerange/modeling/tournament.py`: baselines (mayoritaria, vecinos por ubicación), logística multinomial y ordinal, ridge redondeada, random forest, extra trees, LightGBM, XGBoost, CatBoost, variantes ordinales, con y sin texto; mismos folds
-- [ ] T014 [US2] Optuna sobre los 3 mejores, intentos y tiempo límite en `config/model.yaml`; ablación de grupos de features
-- [ ] T015 [US2] Agente modeling-tournament: `notebooks/04_model_tournament.ipynb` y `reports/04_modeling.md` con tabla completa y regla de selección de research.md
+- [X] T008 [US2] Agente business-understanding: `notebooks/01_business.ipynb` y `reports/01_business_understanding.md`
+- [X] T009 [US2] Agente data-understanding: `notebooks/02_data_understanding.ipynb` (variable respuesta, faltantes, atípicos, geografía, texto, leakage) y `reports/02_data_understanding.md`
+- [X] T010 [US2] Features (limpieza, ratios, geográficas, señales y texto) en `src/pricerange/features/`
+- [X] T011 [US2] Agente data-preparation: `notebooks/03_data_preparation.ipynb` y `reports/03_data_preparation.md`
+- [X] T012 [US2] Métricas de FR-007 en `src/pricerange/evaluation/metrics.py` y sus tests en `tests/test_metrics.py`
+- [X] T013 [US2] Torneo en `src/pricerange/modeling/tournament.py`: baselines (mayoritaria, vecinos por ubicación), logística multinomial y ordinal, ridge redondeada, random forest, extra trees, LightGBM, XGBoost, CatBoost, variantes ordinales, con y sin texto; mismos folds
+- [X] T014 [US2] Optuna sobre los 3 mejores, intentos y tiempo límite en `config/model.yaml`; ablación de grupos de features
+- [X] T015 [US2] Agente modeling-tournament: `notebooks/04_model_tournament.ipynb` y `reports/04_modeling.md` con tabla completa y regla de selección de research.md
 - [ ] T016 [US2] Agente evaluation-business: test una sola vez, calibración, segmentos, SHAP y error por rango en `notebooks/05_evaluation.ipynb` y `reports/05_evaluation.md`
 
 ## Phase 4: US1 Entrenar y predecir (P1) - cierra el nivel 1
