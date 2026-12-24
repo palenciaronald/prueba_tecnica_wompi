@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pricerange.config import load_config
+from pricerange.config import ROOT, load_config
 
 
 class SchemaError(ValueError):
@@ -58,7 +58,7 @@ def validate_frame(df: pd.DataFrame, with_target: bool = False) -> pd.DataFrame:
 def load_raw(path: str | Path | None = None, with_target: bool = True) -> pd.DataFrame:
     """Read a CSV and validate it."""
     cfg = load_config("data")
-    path = Path(path or cfg["raw_path"])
+    path = Path(path) if path else ROOT / cfg["raw_path"]
     if not path.exists():
         raise FileNotFoundError(f"Input file not found: {path}")
     return validate_frame(pd.read_csv(path), with_target=with_target)
