@@ -27,13 +27,13 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T016 [US2] Agente evaluation-business: test una sola vez, calibración, segmentos, SHAP y error por rango en `notebooks/05_evaluation.ipynb` y `reports/05_evaluation.md`
 
 ## Phase 4: US1 Entrenar y predecir (P1) - cierra el nivel 1
-- [ ] T017 [US1] Entrenamiento y metadata (data-model.md, Metadata) en `src/pricerange/modeling/train.py`
-- [ ] T018 [US1] `predict_frame` en `src/pricerange/predict.py`
-- [ ] T019 [US1] CLI según contracts/cli.md en `src/pricerange/cli.py`
-- [ ] T020 [US1] Test de punta a punta y de errores de esquema en `tests/test_cli.py`
-- [ ] T021 [US1] Entrenar y guardar `models/model.joblib` (< 50 MB) y `models/metadata.json`
-- [ ] T022 [US1] `README.md` con las 8 secciones del enunciado y declaración de uso de IA (Claude Code y Kiro, tipo de uso y flujo)
-- [ ] T023 [US1] Diagrama batch de una página con supuestos en `docs/architecture/system_batch.pdf` (y su fuente)
+- [X] T017 [US1] Entrenamiento y metadata (data-model.md, Metadata) en `src/pricerange/modeling/train.py`
+- [X] T018 [US1] `predict_frame` en `src/pricerange/predict.py`
+- [X] T019 [US1] CLI según contracts/cli.md en `src/pricerange/cli.py`
+- [X] T020 [US1] Test de punta a punta y de errores de esquema en `tests/test_cli.py`
+- [X] T021 [US1] Entrenar y guardar `models/model.joblib` (< 50 MB) y `models/metadata.json`
+- [X] T022 [US1] `README.md` con las 8 secciones del enunciado y declaración de uso de IA (Claude Code y Kiro, tipo de uso y flujo)
+- [X] T023 [US1] Diagrama batch de una página con supuestos en `docs/architecture/system_batch.pdf` (y su fuente)
 - [ ] T024 [US1] Validar quickstart.md en un clon limpio en un directorio temporal
 
 ## Phase 5: US3 Decisión (P2)
