@@ -1,0 +1,16 @@
+# Datos: la prueba pide no incluirlos en el repositorio
+data/raw/*
+!data/raw/.gitkeep
+*.csv
+# Material de la empresa
+docs/enunciado/
+# Entorno y temporales
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+.claude/settings.local.json
