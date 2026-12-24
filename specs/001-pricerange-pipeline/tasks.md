@@ -4,15 +4,15 @@
 Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 
 ## Phase 1: Setup
-- [ ] T001 Crear paquete `src/pricerange/` según plan.md y hacerlo instalable en `pyproject.toml`
-- [ ] T002 [P] Crear `config/data.yaml`, `config/model.yaml`, `config/decision.yaml` y `config/monitoring.yaml`
-- [ ] T003 [P] Configurar pytest y ruff en `pyproject.toml`
+- [X] T001 Crear paquete `src/pricerange/` según plan.md y hacerlo instalable en `pyproject.toml`
+- [X] T002 [P] Crear `config/data.yaml`, `config/model.yaml`, `config/decision.yaml` y `config/monitoring.yaml`
+- [X] T003 [P] Configurar pytest y ruff en `pyproject.toml`
 
 ## Phase 2: Foundational
-- [ ] T004 Cargar y validar entrada (data-model.md, Entrada y Objetivo) en `src/pricerange/data/`
-- [ ] T005 Split 80/20 en `src/pricerange/data/split.py`: `train_test_split(df, y, test_size=0.2, stratify=y, random_state=42)` en el orden del archivo
-- [ ] T006 [P] Fixtures sintéticos generados en código en `tests/conftest.py` (sin datos reales ni CSV versionados)
-- [ ] T007 [P] Tests de esquema, enmascarado, `uid` excluido y test aislado en `tests/test_data.py`
+- [X] T004 Cargar y validar entrada (data-model.md, Entrada y Objetivo) en `src/pricerange/data/`
+- [X] T005 Split 80/20 en `src/pricerange/data/split.py`: `train_test_split(df, y, test_size=0.2, stratify=y, random_state=42)` en el orden del archivo
+- [X] T006 [P] Fixtures sintéticos generados en código en `tests/conftest.py` (sin datos reales ni CSV versionados)
+- [X] T007 [P] Tests de esquema, enmascarado, `uid` excluido y test aislado en `tests/test_data.py`
 
 ## Phase 3: US2 Ciencia de datos (P1; va primero porque define el modelo)
 **Prueba**: notebooks ejecutados de principio a fin, con conclusiones, sin filas crudas en las salidas.
