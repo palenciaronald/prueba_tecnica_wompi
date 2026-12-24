@@ -1,0 +1,28 @@
+raw_path: data/raw/challenge_train.csv
+id_column: uid
+target: priceRange
+class_order:
+  - 0-250000
+  - 250000-350000
+  - 350000-450000
+  - 450000-650000
+  - 650000+
+required_columns:
+  - uid
+  - city
+  - description
+  - homeType
+  - latitude
+  - longitude
+  - garageSpaces
+  - hasSpa
+  - yearBuilt
+  - numOfPatioAndPorchFeatures
+  - lotSizeSqFt
+  - avgSchoolRating
+  - MedianStudentsPerTeacher
+  - numOfBathrooms
+  - numOfBedrooms
+seed: 42
+test_size: 0.2
+cv_folds: 5

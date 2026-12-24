@@ -1964,7 +1964,7 @@ wheels = [
 [[package]]
 name = "prueba-tecnica-wompi"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "catboost" },
     { name = "joblib" },

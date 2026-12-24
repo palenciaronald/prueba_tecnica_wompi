@@ -1,0 +1,18 @@
+seed: 42
+cv_folds: 5
+selection:
+  primary_metric: qwk
+  tie_breakers: [mean_rank_error, rps]
+  simplicity_within_std: 1.0
+tournament:
+  use_text_variants: true
+optuna:
+  top_k: 3
+  n_trials: 20
+  timeout_seconds: 300
+text:
+  tfidf_max_features: 300
+  svd_components: 30
+artifacts:
+  model_path: models/model.joblib
+  metadata_path: models/metadata.json

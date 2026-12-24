@@ -1,0 +1,9 @@
+psi_bins: 10
+psi_warn: 0.10
+psi_alert: 0.25
+csi_warn: 0.10
+csi_alert: 0.25
+min_batch_size: 30
+performance:
+  min_accuracy: 0.55
+  min_qwk: 0.70
