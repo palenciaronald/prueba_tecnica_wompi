@@ -1,0 +1,5 @@
+{
+  "winner": "xgb_ordinal|none",
+  "params": {},
+  "temperature_note": "learned in train() from out-of-fold predictions"
+}

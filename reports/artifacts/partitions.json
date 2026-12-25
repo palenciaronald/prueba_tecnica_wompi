@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "rows": {
+    "development": 7992,
+    "test": 999,
+    "simulated_production": 999
+  }
+}

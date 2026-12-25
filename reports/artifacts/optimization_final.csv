@@ -1,0 +1,4 @@
+variante,baseline,parámetros,cost_per_1000,cost_per_1000_std,qwk,accuracy,ece_calibrated
+xgb_ordinal|none,False,por defecto,822.32575,16.98016,0.82359,0.63438,0.01596
+catboost_ordinal|none,False,por defecto,825.57622,20.77148,0.82365,0.63251,0.02356
+lgbm_ordinal|none,False,por defecto,840.34468,21.98081,0.8206,0.62975,0.02642

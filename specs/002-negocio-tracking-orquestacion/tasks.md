@@ -62,12 +62,12 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
 - [ ] T027 Clon limpio, análisis de consistencia y `reports/iteration_2.md`.
 
 ## Fase 7: cierre de brechas (pedidas por el autor)
-- [ ] T028 `notebooks/00_resumen.ipynb`: reúne en UN notebook la experimentación, la evaluación y la selección del modelo y de
+- [X] T028 `notebooks/00_resumen.ipynb`: reúne en UN notebook la experimentación, la evaluación y la selección del modelo y de
   sus hiperparámetros (lo que pide el enunciado). Se lee solo, ejecutado, con enlaces a los notebooks 01 a 09.
-- [ ] T029 README: sección "cómo revisar esto en 5 minutos". Entrenar y predecir funcionan sin MLflow, dbt ni Airflow (con prueba).
-- [ ] T030 Simulación de monitoreo con la producción simulada: un lote normal y otro con deriva inyectada y rotulada como simulada,
+- [X] T029 README: sección "cómo revisar esto en 5 minutos". Entrenar y predecir funcionan sin MLflow, dbt ni Airflow (con prueba).
+- [X] T030 Simulación de monitoreo con la producción simulada: un lote normal y otro con deriva inyectada y rotulada como simulada,
   precios reales con rezago; mostrar qué alerta se dispara y qué acción se toma.
-- [ ] T031 Muestra de auditoría: un porcentaje aleatorio configurable (5%) de los no revisados va a revisión para medir el desempeño
+- [X] T031 Muestra de auditoría: un porcentaje aleatorio configurable (5%) de los no revisados va a revisión para medir el desempeño
   sin sesgo; su costo entra en la métrica. Con test.
-- [ ] T032 Inmuebles actualizados: el mismo `uid` puede llegar en varios lotes. Guardar por `uid`, `scoring_date` y `model_version`; al
+- [X] T032 Inmuebles actualizados: el mismo `uid` puede llegar en varios lotes. Guardar por `uid`, `scoring_date` y `model_version`; al
   llegar el precio, cruzar con la última predicción anterior a la venta. Con test.
