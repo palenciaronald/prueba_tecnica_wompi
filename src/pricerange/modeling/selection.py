@@ -56,4 +56,5 @@ def reserve_eval(sel: dict, search, y_search, reserve, y_reserve, folds_search) 
     flags = review_flags_cost(proba)
     item = item_costs(y_reserve, proba.argmax(axis=1), flags)
     return {"item_cost": item, "cost_per_1000": float(item.mean() * load_config("business")["per"]),
-            "metrics": evaluate_predictions(y_reserve, proba), "temperature": temperature, "reviewed": float(flags.mean())}
+            "metrics": evaluate_predictions(y_reserve, proba), "temperature": temperature,
+            "reviewed": float(flags.mean())}
