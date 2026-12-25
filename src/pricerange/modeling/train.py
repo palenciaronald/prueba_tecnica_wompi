@@ -29,13 +29,26 @@ def _git_commit() -> str | None:
         return None
 
 
-def effective_params(pipe) -> dict:
-    """Hyperparameters actually used by the fitted estimator (defaults included), JSON-serialisable."""
-    est = pipe[-1] if hasattr(pipe, "steps") else pipe
-    while hasattr(est, "estimator") and not hasattr(est, "get_booster") and est.estimator is not None:
-        est = est.estimator
-    if hasattr(est, "steps"):  # scikit-learn pipeline: report the last step
-        est = est.steps[-1][1]
+def effective_params(model) -> dict:
+    """Hyperparameters actually used by an estimator or fitted pipeline (library defaults included), JSON-safe.
+
+    Unwraps the pipeline's last step and the project's wrappers (ordinal, rounded regression, calibration).
+    """
+    from pricerange.modeling.calibration import TemperatureCalibrated
+    from pricerange.modeling.ordinal import OrdinalClassifier, RoundedRegressor
+
+    est = model
+    while True:
+        if isinstance(est, TemperatureCalibrated):
+            est = est.pipeline
+        elif hasattr(est, "steps"):
+            est = est.steps[-1][1]
+        elif isinstance(est, OrdinalClassifier | RoundedRegressor):
+            est = est.estimator
+        elif hasattr(est, "estimator") and type(est).__name__ == "ColumnSubset":
+            est = est.estimator
+        else:
+            break
     params = est.get_params(deep=False)
     return {k: v for k, v in sorted(params.items()) if isinstance(v, str | int | float | bool) or v is None}
 

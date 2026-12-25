@@ -31,8 +31,8 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
   - [X] T010.5 Decisión: qué se queda y por qué; actualizar `features/builder.py`.
 
 ## Fase 3: torneo (`05_torneo`)
-- [ ] T011 Grupo de dependencias `tracking`, `tracking/mlflow_utils.py`, `tracking/README.md`; ignorar `mlflow.db`; test con base temporal.
-- [ ] T012 Notebook 05: baselines y candidatos con parámetros por defecto (FR-113), registrados en MLflow.
+- [X] T011 Grupo de dependencias `tracking`, `tracking/mlflow_utils.py`, `tracking/README.md`; ignorar `mlflow.db`; test con base temporal.
+- [X] T012 Notebook 05: baselines y candidatos con parámetros por defecto (FR-113), registrados en MLflow.
   Secciones: correr, leer, métricas técnicas, ¿coincide con el negocio?, ¿la diferencia es real?, cuánto vale
   en costo, decisión de finalistas.
 

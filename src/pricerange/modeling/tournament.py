@@ -36,11 +36,13 @@ class FoldCache:
 
 
 def variants(candidates: dict[str, Candidate] | None = None, use_text: bool = True) -> list[tuple[Candidate, str]]:
+    """Every candidate without text, plus the text variant of the models listed in ``tournament.text_models``."""
     candidates = candidates or catalog()
+    text_models = set(load_config("model")["tournament"].get("text_models") or [])
     out = []
     for cand in candidates.values():
         out.append((cand, "none"))
-        if use_text and not cand.baseline:
+        if use_text and not cand.baseline and (not text_models or cand.name in text_models):
             out.append((cand, "svd"))
     return out
 
@@ -90,13 +92,42 @@ def run_tournament(X: pd.DataFrame, y, folds, candidates=None, text_modes=None, 
     return summary, pd.concat(per_fold, ignore_index=True), oof
 
 
-def select_model(summary: pd.DataFrame, exclude_baselines: bool = True) -> tuple[str, pd.DataFrame]:
-    """Selection rule: best mean QWK; among variants within 1 std of the best, the simplest;
-    ties by mean rank error and then RPS. Returns (variant, short-list)."""
+def select_finalists(summary: pd.DataFrame, cost_col: str = "cost_per_1000") -> tuple[pd.DataFrame, float]:
+    """FR-106: among the non-baseline variants whose QWK is at least ``best - qwk_margin``, the ``finalists`` with
+    the lowest cost. Returns (finalists, qwk threshold). Uses cross-validation results only."""
     cfg = load_config("model")["selection"]
-    s = summary[~summary.baseline] if exclude_baselines else summary
-    best = s.loc[s.qwk.idxmax()]
-    k = cfg["simplicity_within_std"]
-    short = s[s.qwk >= best.qwk - k * best.qwk_std].copy()
-    short = short.sort_values(["complexity", "mean_rank_error", "rps"], ascending=[True, True, True])
-    return short.iloc[0]["variant"], short
+    s = summary[~summary.baseline]
+    threshold = float(s.qwk.max() - cfg["qwk_margin"])
+    eligible = s[s.qwk >= threshold].sort_values([cost_col, "qwk"], ascending=[True, False])
+    return eligible.head(cfg["finalists"]).reset_index(drop=True), threshold
+
+
+def business_metrics(y, oof: np.ndarray, folds, biz: dict | None = None) -> dict:
+    """Business cost of a variant from its out-of-fold probabilities (FR-101, FR-102).
+
+    The probabilities are calibrated with a temperature learned on the other folds (see ``calibration``), the
+    cost rule is applied inside each validation fold with the review capacity of ``config/business.yaml``, and
+    costs are reported per 1,000 properties. ``item_cost`` has the realised cost of every property (dev order).
+    """
+    from pricerange.decision.cost import cost_per_1000, item_costs, review_flags_cost
+    from pricerange.evaluation.metrics import expected_calibration_error
+    from pricerange.modeling.calibration import crossfit_calibration
+
+    biz = biz or load_config("business")
+    y = np.asarray(y, dtype=int)
+    cal, temps = crossfit_calibration(oof, y, folds)
+    pred = oof.argmax(axis=1)
+    item = np.zeros(len(y))
+    fold_cost, fold_cost_raw, fold_cost_none = [], [], []
+    for _, va in folds:
+        flags = review_flags_cost(cal[va], biz)
+        item[va] = item_costs(y[va], pred[va], flags, biz)
+        fold_cost.append(cost_per_1000(y[va], pred[va], flags, biz))
+        fold_cost_raw.append(cost_per_1000(y[va], pred[va], review_flags_cost(oof[va], biz), biz))
+        fold_cost_none.append(cost_per_1000(y[va], pred[va], np.zeros(len(va), dtype=bool), biz))
+    return {
+        "cost_per_1000": float(np.mean(fold_cost)), "cost_per_1000_std": float(np.std(fold_cost, ddof=1)),
+        "cost_raw_per_1000": float(np.mean(fold_cost_raw)), "cost_no_review_per_1000": float(np.mean(fold_cost_none)),
+        "ece_raw": expected_calibration_error(y, oof), "ece_calibrated": expected_calibration_error(y, cal),
+        "temperature": float(np.mean(temps)), "fold_cost": fold_cost, "item_cost": item,
+    }

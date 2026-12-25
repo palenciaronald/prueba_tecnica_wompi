@@ -22,3 +22,4 @@ lake/
 tracking/mlflow.db
 mlruns/
 mlflow.db
+tracking/mlartifacts/
