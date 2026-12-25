@@ -34,7 +34,7 @@ def write_selected(sel: dict, extra: dict | None = None, path: Path | None = Non
     """Write ``config/selected_model.yaml``: the model that ``train`` builds. Parameters live here, not in code."""
     path = path or CONFIG_DIR / "selected_model.yaml"
     body = {**sel, **(extra or {})}
-    header = "# Written by notebooks/06_optimizacion.ipynb. Empty params = the library defaults of config/model.yaml.\n"
+    header = "# Written by notebooks/06_optimizacion.ipynb. Empty params: library defaults of config/model.yaml.\n"
     path.write_text(header + yaml.safe_dump(body, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return path
 
@@ -43,7 +43,7 @@ def reserve_eval(sel: dict, search, y_search, reserve, y_reserve, folds_search) 
     """Fit ``sel`` on the search set and measure cost and metrics on the reserve (rows the search never saw).
 
     The temperature is learned on out-of-fold predictions of the search set, so nothing from the reserve leaks into
-    the calibration. Returns the realised cost of every reserve property so that two selections can be compared pairwise.
+    the calibration. Returns the realised cost of every reserve property, so two selections can be compared pairwise.
     """
     from pricerange.decision.cost import item_costs, review_flags_cost
     from pricerange.modeling.calibration import apply_temperature, fit_temperature
