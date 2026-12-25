@@ -1,0 +1,19 @@
+# Business assumptions (FR-101, FR-102). ALL VALUES ARE ASSUMPTIONS in relative cost units, not data.
+# They must be validated with the business before relying on the absolute numbers.
+unit: relative cost units (1 = cost of one detailed review)
+review_cost: 1.0              # cost of reviewing one property in detail
+review_accuracy: 1.0          # assumption: a detailed review leaves the property with the right range
+# Cost of accepting the estimate when it is wrong, by distance in ranks (0, 1, 2, 3, 4). Symmetric by default.
+error_cost_by_distance: [0.0, 2.0, 8.0, 8.0, 8.0]
+# Optional full 5x5 matrix (rows: true range, columns: predicted range). When set it replaces the vector above,
+# so over- and under-estimation can cost differently. Example: error_cost_matrix: [[0, 2, 8, 8, 8], ...]
+error_cost_matrix: null
+review_capacity: 0.30         # at most this share of a batch can be reviewed (highest expected cost first)
+audit_rate: 0.05              # share of the NOT reviewed properties sent to review at random (unbiased monitoring)
+audit_seed: 42
+per: 1000                     # costs are reported per this many properties
+bootstrap: {n_resamples: 1000, seed: 42, level: 0.95}
+sensitivity:
+  review_cost: [0.5, 1.0, 1.5, 2.0, 3.0]
+  review_capacity: [0.1, 0.2, 0.3, 0.5, 1.0]
+  error_scale: [0.5, 1.0, 2.0]

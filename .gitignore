@@ -14,3 +14,11 @@ __pycache__/
 .DS_Store
 .env
 .claude/settings.local.json
+
+# Constructores de notebooks y artefactos regenerables
+.nbbuild/
+artifacts/
+lake/
+tracking/mlflow.db
+mlruns/
+mlflow.db

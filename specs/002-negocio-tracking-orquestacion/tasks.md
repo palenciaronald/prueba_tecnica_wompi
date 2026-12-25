@@ -15,8 +15,8 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
   80% es el mismo de antes.
 
 ## Fase 1: caso de negocio (`01_caso_negocio`)
-- [ ] T006 `config/business.yaml` y `decision/cost.py` (FR-101, FR-102), con casos calculados a mano.
-- [ ] T007 Notebook 01: la pregunta, matriz de costos, contra qué nos comparamos, cómo se medirá el éxito
+- [X] T006 `config/business.yaml` y `decision/cost.py` (FR-101, FR-102), con casos calculados a mano.
+- [X] T007 Notebook 01: la pregunta, matriz de costos, contra qué nos comparamos, cómo se medirá el éxito
   (costo principal; kappa y recall de control), riesgos y entregable. Quitar la regla vieja.
 
 ## Fase 2: datos
