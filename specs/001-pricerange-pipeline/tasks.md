@@ -56,9 +56,9 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 ## Phase 9: Entregables y cierre
 - [X] T034 [P] Diagramas C4 en `docs/architecture/{context,containers,components}.md`, AWS, distinguiendo desplegado de diseñado, con Glue, Athena y predicciones particionadas
 - [X] T035 [P] Revisión de literatura en `docs/literature.md`, solo referencias abiertas y verificadas
-- [ ] T036 Informe en `reports/technical_report.md`, con resumen ejecutivo y recomendación de capturar el precio exacto
-- [ ] T037 Máximo 5 diapositivas en `reports/slides.md` y su PDF
-- [ ] T038 Crear plantilla de issues con las tareas en `docs/issues.md` (no publicarlos en GitHub)
+- [X] T036 Informe en `reports/technical_report.md`, con resumen ejecutivo y recomendación de capturar el precio exacto
+- [X] T037 Máximo 5 diapositivas en `reports/slides.md` y su PDF
+- [X] T038 Crear plantilla de issues con las tareas en `docs/issues.md` (no publicarlos en GitHub)
 - [ ] T039 Ejecutar `/speckit-analyze` y resumen de resultados en `reports/iteration_1.md`
 
 ## Dependencias
