@@ -92,7 +92,8 @@ Los resultados numéricos provienen de código ejecutado en este repositorio; el
   mismos folds con que se reporta la validación, por lo que es algo optimista.
 - Las probabilidades del modelo elegido están subestimadas (ECE 0,107 en test): sirven para ordenar, no como probabilidad literal.
 - La regla de revisión por confianza no cumplió el criterio SC-004 en la primera iteración (los inmuebles no revisados acertaron
-  63,3% frente a 64,1% global). Ver `reports/05_evaluation.md` y `reports/decision_framework.md`.
+  63,3% frente a 64,1% global). La regla vigente se rediseñó con predicciones fuera de fold (no revisados 67,7% vs 62,1%) y falta
+  confirmarla con precios reales. Ver `reports/05_evaluation.md` y `reports/decision_framework.md`.
 - Los costos del error y la capacidad de revisión (30%) son supuestos, no datos.
 
 ## 8. Próximos pasos

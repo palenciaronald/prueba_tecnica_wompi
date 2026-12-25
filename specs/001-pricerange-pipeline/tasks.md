@@ -59,7 +59,7 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T036 Informe en `reports/technical_report.md`, con resumen ejecutivo y recomendación de capturar el precio exacto
 - [X] T037 Máximo 5 diapositivas en `reports/slides.md` y su PDF
 - [X] T038 Crear plantilla de issues con las tareas en `docs/issues.md` (no publicarlos en GitHub)
-- [ ] T039 Ejecutar `/speckit-analyze` y resumen de resultados en `reports/iteration_1.md`
+- [X] T039 Ejecutar `/speckit-analyze` y resumen de resultados en `reports/iteration_1.md`
 
 ## Dependencias
 Phase 1 → 2 → 3 → 4. Las fases 5 y 6 salen de la 4; la 7 usa 5 y 6; la 8 usa 4; la 9 cierra.
