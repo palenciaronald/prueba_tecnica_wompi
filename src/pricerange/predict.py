@@ -12,12 +12,13 @@ import pandas as pd
 
 from pricerange.config import load_config
 from pricerange.data import validate_frame
+from pricerange.decision.audit import audit_sample
 from pricerange.decision.cost import expected_accept_cost, review_flags_cost
 from pricerange.modeling.train import artifact_paths
 
 OUTPUT_COLUMNS = [
     "uid", "priceRange", "p_0", "p_1", "p_2", "p_3", "p_4", "confidence", "expected_cost", "needs_review",
-    "model_version", "scoring_date",
+    "audit_sample", "model_version", "scoring_date",
 ]
 
 
@@ -50,6 +51,7 @@ def predict_frame(
     out["confidence"] = np.round(conf, 6)
     out["expected_cost"] = np.round(expected_accept_cost(proba), 4)
     out["needs_review"] = review_flags_cost(proba)
+    out["audit_sample"] = audit_sample(out["needs_review"].to_numpy(), key=scoring_date)
     out["model_version"] = meta["version"]
     out["scoring_date"] = scoring_date
     return out[OUTPUT_COLUMNS]

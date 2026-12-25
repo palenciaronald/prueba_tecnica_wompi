@@ -23,3 +23,14 @@ tracking/mlflow.db
 mlruns/
 mlflow.db
 tracking/mlartifacts/
+
+# dbt
+pipeline/dbt/target/
+pipeline/dbt/logs/
+pipeline/dbt/dbt_packages/
+
+# Airflow (own environment and local home)
+pipeline/.airflow-venv/
+pipeline/airflow/home/
+pipeline/approvals/
+models/candidate/

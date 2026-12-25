@@ -1,0 +1,23 @@
+version: 2
+models:
+  - name: stg_properties
+    description: "Properties of every raw batch, typed. Quality tests stop the DAG before scoring when a batch is malformed."
+    columns:
+      - name: uid
+        tests: [not_null]
+      - name: ingest_date
+        tests: [not_null]
+      - name: city
+        tests: [not_null]
+      - name: homeType
+        tests: [not_null]
+      - name: hasSpa
+        tests: [not_null]
+      - name: lotSizeSqFt
+        tests: [not_null]
+      - name: avgSchoolRating
+        tests: [not_null]
+    tests:
+      - unique:
+          arguments:
+            column_name: "uid || '|' || ingest_date"   # the same uid may arrive again in a LATER batch, never twice in one

@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: mart_predictions
+    columns:
+      - name: uid
+        tests: [not_null]
+      - name: predicted_range
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['0-250000', '250000-350000', '350000-450000', '450000-650000', '650000+']
+      - name: model_version
+        tests: [not_null]
+    tests:
+      - unique:
+          arguments:
+            column_name: "uid || '|' || scoring_date || '|' || model_version"
+  - name: mart_prediction_vs_actual
+    columns:
+      - name: uid
+        tests: [not_null, unique]
+      - name: actual_range
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['0-250000', '250000-350000', '350000-450000', '450000-650000', '650000+']
+  - name: mart_weekly_performance
+    columns:
+      - name: accuracy
+        tests: [not_null]

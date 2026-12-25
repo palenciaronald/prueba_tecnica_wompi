@@ -1,0 +1,14 @@
+# NOT USED IN THIS REPOSITORY (nothing is deployed in AWS). Example of the target-design profile with dbt-athena:
+#   uv add --group pipeline dbt-athena-community
+# The SQL of the models is portable; only the sources (read_csv / read_parquet) change to external tables in Glue.
+pricerange_lake:
+  target: aws
+  outputs:
+    aws:
+      type: athena
+      s3_staging_dir: s3://<bucket>/athena-results/
+      s3_data_dir: s3://<bucket>/dbt/
+      region_name: <region>
+      database: awsdatacatalog
+      schema: pricerange
+      work_group: primary

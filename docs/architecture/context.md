@@ -22,6 +22,6 @@ flowchart LR
 |---|---|
 | Sistema de estimación en AWS | Diseñado (plantilla en `infra/cloudformation.yaml`, sin desplegar) |
 | GitHub Actions (`ci.yml`, `deploy.yml`) | En el repositorio; la publicación se omite si faltan las variables |
-| Interfaz y comandos locales | Implementados y probados en local |
+| Interfaz, comandos, dbt, DAGs y MLflow | Implementados y probados en local |
 
-Supuestos: lote semanal de ~10.000 inmuebles; precio real con rezago de 4 a 8 semanas; capacidad de revisión del 30%.
+Supuestos: lote semanal de 1.000 a 10.000 inmuebles (CSV de ~0,6 a ~6 MB); precio real con rezago de 2 a 6 semanas; capacidad de revisión del 30%.

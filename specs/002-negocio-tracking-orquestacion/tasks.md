@@ -48,11 +48,11 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
 - [X] T018 Borrar los notebooks con nombre viejo y actualizar enlaces.
 
 ## Fase 5: orquestación
-- [ ] T019 `pipeline/dbt`: staging sobre `lake/raw` con pruebas de calidad.
-- [ ] T020 Predicción escribe Parquet en `lake/predictions`; marts dbt con predicción, revisión y precio real.
-- [ ] T021 `pipeline/dags/score_weekly.py` usando la producción simulada como lote, y `retrain.py` con aprobación manual.
-- [ ] T022 `airflow dags test` en entorno propio; si no se puede, decirlo sin darlo por probado.
-- [ ] T023 Diagramas C4 y PDF de una página (corregir tamaño de lote y flechas cruzadas).
+- [X] T019 `pipeline/dbt`: staging sobre `lake/raw` con pruebas de calidad.
+- [X] T020 Predicción escribe Parquet en `lake/predictions`; marts dbt con predicción, revisión y precio real.
+- [X] T021 `pipeline/dags/score_weekly.py` usando la producción simulada como lote, y `retrain.py` con aprobación manual.
+- [X] T022 `airflow dags test` en entorno propio; si no se puede, decirlo sin darlo por probado.
+- [X] T023 Diagramas C4 y PDF de una página (corregir tamaño de lote y flechas cruzadas).
 
 ## Fase 6: relato
 - [ ] T024 Informe técnico con figuras, costo de negocio y tabla de acciones.

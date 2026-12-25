@@ -1,51 +1,49 @@
 # C4 nivel 2: contenedores
 
-Línea punteada: diseñado, no desplegado. Línea continua: previsto para la capa gratuita (S3 y GitHub Actions); sigue sin desplegarse hasta
-recibir aprobación.
+Borde continuo: existe en el repositorio y corre en local. Borde punteado: solo diseñado en AWS. **No hay nada desplegado en AWS.**
+El mapa de una página está en `system_batch.pdf`.
 
 ```mermaid
 flowchart TB
   subgraph gh["GitHub"]
     ci["GitHub Actions<br/>pruebas y publicación (OIDC)"]
   end
-  subgraph aws["AWS (diseñado)"]
-    s3raw[("S3 raw<br/>lotes CSV por ingest_date")]
-    sched["EventBridge Scheduler<br/>cada semana"]
-    sf["Step Functions<br/>orquesta validar, predecir, registrar"]
-    batch["SageMaker Processing<br/>paquete pricerange (predict)"]
-    s3models[("S3 models<br/>models/versión/ y config/versión/")]
-    s3pred[("S3 predicciones Parquet<br/>scoring_date=/model_version=")]
-    glue["Glue Data Catalog<br/>tabla particionada"]
-    athena["Athena"]
-    mon["Job de monitoreo<br/>PSI, CSI, desempeño"]
-    s3act[("S3 reales<br/>uid, rango, fecha de venta")]
-    s3rep[("S3 reportes de monitoreo")]
-    cw["CloudWatch y SNS<br/>alertas"]
-    train["SageMaker Training<br/>reentrenamiento con aprobación"]
+  subgraph orch["Orquestación: Airflow (local: pipeline/dags; AWS: MWAA)"]
+    dagw["DAG score_weekly"]
+    dagr["DAG retrain<br/>con aprobación manual"]
   end
+  subgraph lake["Lago (local: lake/; AWS: S3)"]
+    raw[("raw/ingest_date=")]
+    stg[("staging/ Parquet")]
+    pred[("predictions/<br/>scoring_date=/model_version=")]
+    act[("actuals/release_date=")]
+    marts[("marts (DuckDB; AWS: Athena)")]
+  end
+  dbt["dbt<br/>staging con pruebas de calidad y marts<br/>(dbt-duckdb; AWS: dbt-athena)"]
+  ml["pricerange predict<br/>(local; AWS: ECS o SageMaker Processing)"]
+  mon["pricerange monitor<br/>PSI, CSI, desempeño, auditoría"]
+  reg[("MLflow: seguimiento y registro<br/>alias champion (local SQLite)")]
   users["BI, análisis y negocio"]
-  ci ==>|"sube versión"| s3models
-  sched -.-> sf
-  sf -.-> batch
-  s3raw -.-> batch
-  s3models -.-> batch
-  batch -.-> s3pred
-  s3pred -.-> glue
-  glue -.-> athena
-  athena -.-> users
-  s3pred -.-> mon
-  s3act -.-> mon
-  mon -.-> s3rep
-  mon -.-> cw
-  cw -.->|"alerta"| train
-  train -.->|"nueva versión"| s3models
+  dagw --> raw --> dbt --> stg --> ml --> pred --> dbt --> marts --> users
+  act --> dbt
+  pred --> mon
+  act --> mon
+  mon -->|"alerta"| dagr
+  dagr --> reg
+  reg -->|"models/model.joblib"| ml
+  ci --> reg
 ```
 
-| Contenedor | Tecnología | Estado |
+| Contenedor | Local (probado) | AWS (diseñado) |
 |---|---|---|
-| S3 models | S3 privado, versionado, cifrado | Plantilla en `infra/`, sin desplegar |
-| GitHub Actions | Workflows `ci.yml` y `deploy.yml` | En el repositorio |
-| Resto | Servicios administrados de AWS | Diseñado |
+| Orquestación | Airflow 3 en `pipeline/.airflow-venv`, `airflow dags test` | Amazon MWAA |
+| Lago | carpeta `lake/` con la misma estructura de particiones | S3 privado y cifrado |
+| Transformación | dbt-duckdb (`pipeline/dbt`) | dbt-athena, Glue Data Catalog |
+| Inferencia | `pricerange.cli predict` | ECS o SageMaker Processing con el mismo paquete |
+| Seguimiento y registro | MLflow con SQLite (`tracking/`) | MLflow en un servidor o SageMaker Model Registry |
+| Monitoreo | `pricerange.cli monitor`, informe JSON | el mismo comando, alertas por SNS |
+| CI/CD | `ci.yml`, `deploy.yml` (no ejecutados en GitHub) | GitHub Actions con OIDC hacia S3 |
 
-Predicciones: Parquet particionado por `scoring_date` y `model_version`, con columnas `uid`, clase, `p_0..p_4`, confianza y marca de revisión.
-La partición evita escanear lotes antiguos en Athena y deja trazable qué versión produjo cada predicción.
+Las predicciones se guardan en Parquet particionado por `scoring_date` y `model_version`: una consulta de una semana no lee las
+demás y cada predicción queda atada a la versión que la produjo. Un `uid` puede aparecer en varios lotes; el cruce con el precio usa la
+última predicción anterior a la venta.

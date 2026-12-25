@@ -1,4 +1,8 @@
-"""Source of docs/architecture/system_batch.pdf (one page). Run: uv run python docs/architecture/system_batch.py"""
+"""Source of docs/architecture/system_batch.pdf (one page). Run: uv run python docs/architecture/system_batch.py
+
+Layout rule: the arrows never cross. Lanes 1 and 4 flow left to right, lanes 2 and 3 flow right to left, and every vertical
+arrow connects boxes of the same column.
+"""
 
 from pathlib import Path
 
@@ -11,100 +15,110 @@ ax.set_xlim(0, 100)
 ax.set_ylim(0, 100)
 ax.axis("off")
 
-COL = {"data": "#DCE9F7", "compute": "#FDE9C9", "store": "#DDF0DD", "mon": "#F8DADA", "ci": "#E8E0F3", "user": "#F5F5F5"}
+COL = {"data": "#DCE9F7", "compute": "#FDE9C9", "store": "#DDF0DD", "mon": "#F8DADA", "ci": "#E8E0F3", "user": "#F0F0F0"}
+X = [2, 21, 40, 59, 78]          # left edge of the five columns
+W = 17.5                          # box width
+LANE_Y = {1: 71, 2: 49, 3: 27, 4: 6}   # bottom edge of each lane's boxes
+H = 11
 
 
-def box(x, y, w, h, text, kind="compute", planned=True, size=9.5, bold=False):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.25,rounding_size=0.8", fc=COL[kind],
-                                ec="#333333", lw=1.4, ls="--" if planned else "-"))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=size,
-            fontweight="bold" if bold else "normal", wrap=True)
+def box(col, lane, text, kind="compute", designed=False, bold=False, size=8.6):
+    x, y = X[col], LANE_Y[lane]
+    ax.add_patch(FancyBboxPatch((x, y), W, H, boxstyle="round,pad=0.25,rounding_size=0.8", fc=COL[kind], ec="#333333",
+                                lw=1.4, ls="--" if designed else "-", zorder=3))
+    ax.text(x + W / 2, y + H / 2, text, ha="center", va="center", fontsize=size, fontweight="bold" if bold else "normal", zorder=4)
 
 
-def arrow(x1, y1, x2, y2, text="", dashed=False, color="#333333", off=(0, 1.0)):
-    ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                arrowprops=dict(arrowstyle="->", lw=1.5, color=color, ls="--" if dashed else "-"))
+def hline(c1, c2, lane, text=""):
+    """Horizontal arrow from the box of column c1 to the box of column c2 in the same lane."""
+    y = LANE_Y[lane] + H / 2
+    x1 = X[c1] + (W if c2 > c1 else 0) + (0.4 if c2 > c1 else -0.4)
+    x2 = X[c2] + (0 if c2 > c1 else W) + (-0.4 if c2 > c1 else 0.4)
+    ax.annotate("", zorder=5, xy=(x2, y), xytext=(x1, y), arrowprops=dict(arrowstyle="->", lw=1.6, color="#222222"))
     if text:
-        ax.text((x1 + x2) / 2 + off[0], (y1 + y2) / 2 + off[1], text, fontsize=8, ha="center", color=color)
+        ax.text((x1 + x2) / 2, y + 1.2, text, fontsize=7.2, ha="center", color="#222222")
 
 
-ax.text(50, 97.5, "Sistema batch semanal de estimación de rango de precio (priceRange)", ha="center", fontsize=17,
-        fontweight="bold")
-ax.text(50, 94.5, "Diseño objetivo en AWS. Línea punteada: diseñado, no desplegado. Línea continua: ver leyenda.",
-        ha="center", fontsize=10.5, color="#444444")
+def vline(col, lane_from, lane_to, text=""):
+    """Vertical arrow between the boxes of the same column (lane 1 is the top lane)."""
+    x = X[col] + W / 2
+    down = lane_to > lane_from
+    y1 = LANE_Y[lane_from] - 0.4 if down else LANE_Y[lane_from] + H + 0.4
+    y2 = LANE_Y[lane_to] + H + 0.4 if down else LANE_Y[lane_to] - 0.4
+    ax.annotate("", zorder=5, xy=(x, y2), xytext=(x, y1), arrowprops=dict(arrowstyle="->", lw=1.6, color="#222222"))
+    if text:
+        ax.text(x + 1, (y1 + y2) / 2, text, fontsize=7.2, ha="left", va="center", color="#222222")
 
-# Lane titles
-ax.text(2, 89, "1. Ingesta semanal", fontsize=11, fontweight="bold")
-ax.text(2, 62, "2. Predicción batch y consulta", fontsize=11, fontweight="bold")
-ax.text(2, 35, "3. Monitoreo: ¿el modelo sigue sirviendo? (precio real llega semanas después)", fontsize=11, fontweight="bold")
 
-# Lane 1
-box(2, 79, 14, 8, "Plataforma inmobiliaria\n(inmuebles nuevos o\nactualizados)", "data")
-box(21, 79, 15, 8, "S3 raw\ns3://.../raw/ingest_date=AAAA-MM-DD/\n(CSV del lote)", "store", size=8.5)
-box(41, 79, 15, 8, "EventBridge Scheduler\n(1 vez por semana)", "compute")
-box(61, 79, 17, 8, "Step Functions\nvalidar esquema -> predecir ->\nregistrar -> avisar", "compute", bold=True)
-box(83, 79, 15, 8, "CI/CD: GitHub Actions\n(OIDC, sin llaves)\ntests + publicar modelo", "ci", planned=False, size=9)
-arrow(16, 83, 21, 83)
-arrow(36, 83, 41, 83)
-arrow(56, 83, 61, 83)
+ax.text(50, 98, "Sistema batch semanal de estimación de rango de precio (priceRange)", ha="center", fontsize=17, fontweight="bold")
+ax.text(50, 95.2, "Diseño objetivo en AWS. Desplegado hoy en AWS: nada. En el repositorio todo el flujo corre en local "
+        "(carpetas que imitan S3, DuckDB y Airflow).", ha="center", fontsize=10, color="#444444")
 
-# Lane 2
-box(2, 52, 17, 8, "Registro de modelos\ns3://.../models/<versión>/\nmodel.joblib + metadata.json", "store",
-    planned=False, size=8.5)
-box(24, 52, 17, 8, "Cómputo de inferencia\n(SageMaker Processing o\nBatch Transform) = src/pricerange", "compute",
-    size=8.5)
-box(46, 52, 20, 8, "S3 predicciones (Parquet)\nscoring_date=AAAA-MM-DD/model_version=X/\nuid, clase, p_0..p_4, confianza, revisión", "store",
-    size=8.2, bold=True)
-box(71, 52, 12, 8, "Glue Data Catalog\n(tabla particionada)", "store", size=8.5)
-box(86, 52, 12, 8, "Athena", "compute")
-box(71, 40.5, 27, 7, "Consumo: BI (QuickSight), analistas (SQL), negocio\n(lista de inmuebles a revisión en detalle)", "user", size=8.8)
-arrow(66, 83, 33, 60, "", dashed=True)
-arrow(19, 56, 24, 56)
-arrow(41, 56, 46, 56)
-arrow(66, 56, 71, 56)
-arrow(83, 56, 86, 56)
-arrow(92, 52, 92, 47.5)
-arrow(36, 79, 33, 60.5, "lee lote", dashed=True, off=(-4, 0))
-arrow(90.5, 79, 10.5, 60.5, "publica versión", dashed=True, color="#6a4fa3", off=(30, 11))
+# Orchestration bar
+ax.add_patch(FancyBboxPatch((2, 87.5), 93.5, 5, boxstyle="round,pad=0.2,rounding_size=0.8", fc=COL["compute"], ec="#333333", lw=1.4, ls="--"))
+ax.text(48.75, 90, "Orquestación: Amazon MWAA (Airflow). DAG score_weekly (cada semana: ingesta, dbt staging, predicción, dbt marts, monitoreo) y "
+        "DAG retrain (con aprobación manual)\nLocal: pipeline/dags y `airflow dags test` en un entorno aparte", ha="center", va="center", fontsize=9)
 
-# Lane 3
-box(2, 22, 17, 8, "Precios reales\n(venta formalizada,\nrezago de semanas)", "data")
-box(24, 22, 17, 8, "S3 reales\nuid, priceRange real,\nfecha de venta", "store")
-box(46, 22, 20, 8, "Job de monitoreo semanal\nPSI de predicciones, CSI de variables\ncruce por uid + scoring_date: acierto, kappa", "mon",
-    size=8.4, bold=True)
-box(71, 22, 12, 8, "S3 reportes\nmonitoring/\nfecha.json", "store", size=8.5)
-box(86, 22, 12, 8, "CloudWatch + SNS\nalertas", "mon", size=9)
-arrow(19, 26, 24, 26)
-arrow(41, 26, 46, 26)
-arrow(66, 26, 71, 26)
-arrow(83, 26, 86, 26)
-arrow(56, 52, 56, 30.5, "predicciones del lote", dashed=True, off=(9, 0))
-box(46, 8, 24, 8, "Reentrenamiento (SageMaker Training)\nsi PSI/CSI > 0,25 o kappa < 0,70\n-> nueva versión + aprobación humana", "compute",
-    size=8.4)
-arrow(92, 22, 70, 14, "dispara", dashed=True, off=(2, 2.5))
-arrow(46, 12, 10, 51.5, "nueva versión", dashed=True, off=(-8, -1))
+for lane, title in ((1, "1. Ingesta y calidad (cada semana)"), (2, "2. Predicción y curado (consulta eficiente)"),
+                    (3, "3. Monitoreo: ¿el modelo sigue sirviendo? El precio real llega semanas después"),
+                    (4, "4. Reentrenamiento con aprobación manual")):
+    ax.text(2, LANE_Y[lane] + H + 1.6, title, fontsize=10.5, fontweight="bold")
+
+# Lane 1: left -> right
+box(0, 1, "Plataforma inmobiliaria\nlote semanal de inmuebles\nnuevos o actualizados", "data")
+box(1, 1, "S3 raw\nraw/ingest_date=AAAA-MM-DD/\n(local: lake/raw)", "store")
+box(2, 1, "dbt staging + pruebas de calidad\n(Athena; local: DuckDB)\nuid, tipos, rangos posibles", "compute", bold=True)
+box(3, 1, "S3 staging (Parquet)\nlote validado\n(local: lake/staging)", "store")
+box(4, 1, "CI/CD: GitHub Actions\nOIDC, sin llaves\npruebas y publicación del modelo", "ci")
+hline(0, 1, 1)
+hline(1, 2, 1)
+hline(2, 3, 1)
+
+# Lane 2: right -> left
+box(4, 2, "Registro de modelos\nalias champion, versión,\nmétricas y ficha (MLflow + S3)", "store")
+box(3, 2, "Inferencia batch\nsrc/pricerange predict\n(ECS o SageMaker Processing)", "compute", bold=True)
+box(2, 2, "S3 predicciones (Parquet)\nscoring_date=AAAA-MM-DD/\nmodel_version=X/", "store", bold=True)
+box(1, 2, "dbt marts: predicción, revisión\ny precio real (último scoring\nanterior a la venta)", "compute")
+box(0, 2, "Glue Catalog + Athena\nBI, analistas y negocio\nconsultan en SQL", "user", designed=True)
+vline(3, 1, 2, "lote validado")
+vline(4, 1, 2, "publica versión")
+hline(4, 3, 2)
+hline(3, 2, 2)
+hline(2, 1, 2)
+hline(1, 0, 2)
+
+# Lane 3: right -> left
+box(3, 3, "S3 precios reales\nuid, rango, fecha de venta\n(llegan semanas después)", "data")
+box(2, 3, "Monitoreo: PSI de predicciones,\nCSI de variables y desempeño\n+ muestra de auditoría (5%)", "mon", bold=True)
+box(1, 3, "Alertas (SNS, correo)\nlocal: informe JSON con\nla acción recomendada", "mon", designed=True)
+box(0, 3, "Ciencia de datos y negocio\ndecide: vigilar, corregir\nla ingesta o reentrenar", "user")
+vline(2, 2, 3, "predicciones")
+hline(3, 2, 3)
+hline(2, 1, 3)
+hline(1, 0, 3)
+
+# Lane 4: left -> right
+box(0, 4, "DAG retrain\nentrenar candidato\ncon datos recientes", "compute")
+box(1, 4, "Comparar con el champion\ncosto por 1.000 inmuebles\ny kappa (validación cruzada)", "compute")
+box(2, 4, "APROBACIÓN MANUAL\nsin aprobación no se\npromueve el modelo", "user", bold=True)
+box(3, 4, "Registrar candidato\ny mover el alias champion", "compute")
+vline(0, 3, 4, "alerta")
+hline(0, 1, 4)
+hline(1, 2, 4)
+hline(2, 3, 4)
+# the promoted model goes back to the registry (lane 2, same column as lane 4's last box is column 3; use a bracket via column 4)
+hline(3, 4, 4)
+box(4, 4, "Nueva versión en el\nregistro de modelos", "store")
+x = X[4] + W / 2
+ax.annotate("", zorder=5, xy=(x, LANE_Y[2] - 0.4), xytext=(x, LANE_Y[4] + H + 0.4), arrowprops=dict(arrowstyle="->", lw=1.6, color="#222222"))
+ax.text(x + 1, 38, "el próximo scoring usa el nuevo champion", fontsize=7.2, ha="left", va="center")
 
 # Assumptions
-ax.add_patch(FancyBboxPatch((2, 1.5), 40, 17, boxstyle="round,pad=0.25", fc="#FFFBE6", ec="#9a8c00", lw=1.2))
-ax.text(3, 17, "Supuestos", fontsize=10.5, fontweight="bold")
-ax.text(3, 2.6, "- Lote semanal de ~10.000 inmuebles; ~25 MB de CSV por lote.\n"
-                "- Precio real con rezago de 4 a 8 semanas (supuesto).\n"
-                "- Equipos: ciencia de datos (modelo y monitoreo), BI y\n"
-                "  análisis (consulta en Athena), negocio (revisión).\n"
-                "- Capacidad de revisión: 30% del lote. Umbrales de\n"
-                "  alerta y capacidad viven en archivos de configuración.\n"
-                "- Costo del error simétrico y creciente con la distancia.",
-        fontsize=8.6, va="bottom", linespacing=1.35)
-
-# Legend
-ax.add_patch(FancyBboxPatch((73, 1.5), 25, 15, boxstyle="round,pad=0.25", fc="white", ec="#999999", lw=1))
-ax.text(74, 15, "Leyenda", fontsize=10.5, fontweight="bold")
-ax.add_patch(FancyBboxPatch((74, 11.3), 4, 2, boxstyle="round,pad=0.1", fc="white", ec="#333", lw=1.4, ls="-"))
-ax.text(79.5, 12.3, "Previsto desplegar en capa gratuita:\nGitHub Actions + S3 (plantilla en infra/,\nsin desplegar hasta aprobación)", va="center",
-        fontsize=7.8)
-ax.add_patch(FancyBboxPatch((74, 5.3), 4, 2, boxstyle="round,pad=0.1", fc="white", ec="#333", lw=1.4, ls="--"))
-ax.text(79.5, 6.3, "Diseñado, no desplegado (servicios de pago)", va="center", fontsize=7.8)
-ax.text(74, 2.6, "Colores: azul datos, naranja cómputo, verde\nalmacenamiento, rojo monitoreo, morado CI/CD", fontsize=7.6)
+ax.add_patch(FancyBboxPatch((2, 0.6), 93.5, 3.6, boxstyle="round,pad=0.2,rounding_size=0.6", fc="#FFFBE6", ec="#999999", lw=1))
+ax.text(48.75, 2.4, "Supuestos: lote semanal de 1.000 a 10.000 inmuebles (CSV de ~0,6 a ~6 MB); precio real con rezago de 2 a 6 semanas; capacidad de revisión de 30% "
+        "del lote; costos de revisar y de fallar supuestos (config/business.yaml).\n"
+        "Borde continuo: existe en el repositorio y corre en local. Borde punteado: solo diseñado en AWS. Equipos: BI, análisis de datos, negocio y ciencia de datos.",
+        ha="center", va="center", fontsize=8.2)
 
 fig.savefig(OUT, format="pdf", bbox_inches="tight")
 print("written", OUT)
