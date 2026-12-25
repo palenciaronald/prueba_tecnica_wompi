@@ -23,12 +23,15 @@ class FoldCache:
     data: dict[tuple[str, int], tuple[pd.DataFrame, pd.DataFrame]]
 
     @classmethod
-    def build(cls, X: pd.DataFrame, folds, text_modes=("none", "svd"), groups=FeatureBuilder.ALL_GROUPS):
+    def build(cls, X: pd.DataFrame, folds, text_modes=("none", "svd"), groups=None, y=None, drop=None):
+        """``y`` (ranks) is needed only when the groups include ``neighbors``."""
         data = {}
+        y = None if y is None else np.asarray(y)
         for text in text_modes:
             for i, (tr, va) in enumerate(folds):
-                fb = FeatureBuilder(text=text, groups=tuple(groups)).fit(X.iloc[tr])
-                data[(text, i)] = (fb.transform(X.iloc[tr]), fb.transform(X.iloc[va]))
+                fb = FeatureBuilder(text=text, groups=None if groups is None else tuple(groups), drop=drop)
+                xtr = fb.fit_transform(X.iloc[tr], None if y is None else y[tr])
+                data[(text, i)] = (xtr, fb.transform(X.iloc[va]))
         return cls(data)
 
 
@@ -63,7 +66,7 @@ def run_tournament(X: pd.DataFrame, y, folds, candidates=None, text_modes=None, 
     cfg = load_config("model")
     y = np.asarray(y)
     use_text = cfg["tournament"]["use_text_variants"]
-    cache = FoldCache.build(X, folds, ("none", "svd") if use_text else ("none",))
+    cache = FoldCache.build(X, folds, ("none", "svd") if use_text else ("none",), y=y)
     per_fold, oof, rows = [], {}, []
     for cand, text in variants(candidates, use_text):
         if text_modes and text not in text_modes:

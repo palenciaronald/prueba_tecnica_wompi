@@ -15,7 +15,6 @@ import pricerange
 from pricerange.config import ROOT, load_config
 from pricerange.data import load_raw, make_folds, make_split
 from pricerange.evaluation import evaluate_predictions
-from pricerange.features import FeatureBuilder
 from pricerange.modeling.pipeline import build_pipeline, load_selection
 from pricerange.monitoring.drift import build_reference
 
@@ -81,7 +80,8 @@ def train(data_path: str | Path | None = None, model_dir: str | Path | None = No
         "cv_metrics": cv_metrics,
         "test_metrics": None,
         "reference_distributions": build_reference(train_df, oof),
-        "feature_groups": list(FeatureBuilder.ALL_GROUPS),
+        "feature_groups": list(pipe["features"].active_groups_),
+        "dropped_features": list(pipe["features"].drop_),
     }
     model_path, meta_path = artifact_paths(model_dir)
     model_path.parent.mkdir(parents=True, exist_ok=True)

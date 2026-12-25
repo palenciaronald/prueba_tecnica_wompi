@@ -20,15 +20,15 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
   (costo principal; kappa y recall de control), riesgos y entregable. Quitar la regla vieja.
 
 ## Fase 2: datos
-- [ ] T008 `02_eda`: conservar lo ampliado; agregar decisiones que salen del EDA (tabla hallazgo, decisión, dónde se aplica).
-- [ ] T009 `03_preprocesamiento`: calidad, valores imposibles, enmascarado, qué queda vacío, partición, folds
+- [X] T008 `02_eda`: conservar lo ampliado; agregar decisiones que salen del EDA (tabla hallazgo, decisión, dónde se aplica).
+- [X] T009 `03_preprocesamiento`: calidad, valores imposibles, enmascarado, qué queda vacío, partición, folds
   (explicar para qué sirven) y pruebas automáticas.
-- [ ] T010 `04_features` (FR-115).
-  - [ ] T010.1 Balance de variables, contado desde el código.
-  - [ ] T010.2 Tabla enumerada de variables nuevas.
-  - [ ] T010.3 Experimento con y sin cada grupo y variable dudosa, mismos folds, con variación.
-  - [ ] T010.4 Precio de vecinos ajustado por fold, con test de no fuga.
-  - [ ] T010.5 Decisión: qué se queda y por qué; actualizar `features/builder.py`.
+- [X] T010 `04_features` (FR-115).
+  - [X] T010.1 Balance de variables, contado desde el código.
+  - [X] T010.2 Tabla enumerada de variables nuevas.
+  - [X] T010.3 Experimento con y sin cada grupo y variable dudosa, mismos folds, con variación.
+  - [X] T010.4 Precio de vecinos ajustado por fold, con test de no fuga.
+  - [X] T010.5 Decisión: qué se queda y por qué; actualizar `features/builder.py`.
 
 ## Fase 3: torneo (`05_torneo`)
 - [ ] T011 Grupo de dependencias `tracking`, `tracking/mlflow_utils.py`, `tracking/README.md`; ignorar `mlflow.db`; test con base temporal.

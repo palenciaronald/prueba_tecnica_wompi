@@ -124,3 +124,30 @@ def test_empty_and_header_less_csv(tmp_path, capsys):
     assert not out.exists()
     assert main(["train", "--data", str(empty)]) == 2
     assert "empty" in capsys.readouterr().err
+
+
+def test_impossible_values_are_rejected_and_named():
+    from pricerange.data import impossible_values
+    from tests.conftest import make_synthetic
+
+    df = make_synthetic(20, with_target=False)
+    assert impossible_values(df) == {}
+    df.loc[0, "yearBuilt"] = 3000
+    df.loc[1, "numOfBedrooms"] = -2
+    df.loc[2, "latitude"] = 120.0
+    assert impossible_values(df) == {"latitude": 1, "yearBuilt": 1, "numOfBedrooms": 1}
+    with pytest.raises(SchemaError, match="yearBuilt"):
+        validate_frame(df)
+
+
+@pytest.mark.parametrize("text", ["Priced in the mid 400s", "low 500 range home", "Great value in the 300s", "asking $450,000"])
+def test_price_brackets_are_masked(text):
+    from pricerange.data.masking import TOKEN, mask_text
+
+    assert TOKEN.strip() in mask_text(text)
+
+
+def test_decades_and_sizes_are_not_masked():
+    from pricerange.data.masking import mask_text
+
+    assert mask_text("Built in the 1990s with 2,400 sq ft") == "Built in the 1990s with 2,400 sq ft"

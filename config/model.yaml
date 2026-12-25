@@ -16,6 +16,10 @@ features:
   min_category_count: 30      # rarer cities / home types are grouped as "other"
   geo_clusters: 12
   clip_quantiles: [0.005, 0.995]
+  neighbors_k: 10             # neighbours for the neighbour-price features (group "neighbors")
+  # Feature groups and columns actually used by the model. Decided in notebook 04 with cross-validated evidence.
+  groups: [base, ratios, geo, categories, signals]
+  drop: [home_age, log_lot, kw_priceamt]
 text:
   tfidf_max_features: 2000
   svd_components: 40

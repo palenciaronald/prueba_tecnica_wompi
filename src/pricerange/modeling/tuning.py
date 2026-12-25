@@ -110,16 +110,17 @@ def ablate_groups(X: pd.DataFrame, y, folds, cand: Candidate, text: str, factory
     """Drop one feature group at a time (and the text block) and report the change in mean CV QWK."""
     y = np.asarray(y)
     rows = []
-    base_cache = FoldCache.build(X, folds, (text,))
+    base_cache = FoldCache.build(X, folds, (text,), y=y)
     base, _ = evaluate_variant(cand, text, base_cache, y, folds, factory=factory)
     rows.append({"configuration": "all groups", "qwk": base.qwk.mean(), "qwk_std": base.qwk.std(ddof=1)})
-    for g in FeatureBuilder.ALL_GROUPS:
-        groups = tuple(x for x in FeatureBuilder.ALL_GROUPS if x != g)
-        cache = FoldCache.build(X, folds, (text,), groups=groups)
+    current = FeatureBuilder().groups_
+    for g in current:
+        groups = tuple(x for x in current if x != g)
+        cache = FoldCache.build(X, folds, (text,), groups=groups, y=y)
         res, _ = evaluate_variant(cand, text, cache, y, folds, factory=factory)
         rows.append({"configuration": f"without {g}", "qwk": res.qwk.mean(), "qwk_std": res.qwk.std(ddof=1)})
     if text == "svd":
-        cache = FoldCache.build(X, folds, ("none",))
+        cache = FoldCache.build(X, folds, ("none",), y=y)
         res, _ = evaluate_variant(cand, "none", cache, y, folds, factory=factory)
         rows.append({"configuration": "without text", "qwk": res.qwk.mean(), "qwk_std": res.qwk.std(ddof=1)})
     out = pd.DataFrame(rows)

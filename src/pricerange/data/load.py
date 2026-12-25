@@ -27,6 +27,18 @@ def _check_boolean(df: pd.DataFrame, col: str) -> None:
     raise SchemaError(f"Column {col} must be boolean (true/false or 0/1); found {', '.join(bad)}")
 
 
+def impossible_values(df: pd.DataFrame) -> dict[str, int]:
+    """Count, per column, the values outside ``impossible_ranges`` in ``config/data.yaml`` (nulls are not counted)."""
+    out = {}
+    for col, (lo, hi) in load_config("data")["impossible_ranges"].items():
+        if col in df.columns:
+            v = pd.to_numeric(df[col], errors="coerce")
+            n = int(((v < lo) | (v > hi)).sum())
+            if n:
+                out[col] = n
+    return out
+
+
 def validate_frame(df: pd.DataFrame, with_target: bool = False) -> pd.DataFrame:
     """Validate columns, ``uid`` and dtypes. Returns the frame or raises ``SchemaError``."""
     cfg = load_config("data")
@@ -54,6 +66,9 @@ def validate_frame(df: pd.DataFrame, with_target: bool = False) -> pd.DataFrame:
                 raise SchemaError(f"Column {col} must be numeric") from exc
     for col in cfg["boolean_columns"]:
         _check_boolean(df, col)
+    bad = impossible_values(df)
+    if bad:
+        raise SchemaError("Impossible values: " + ", ".join(f"{c} ({n} rows)" for c, n in bad.items()))
     return df
 
 
