@@ -37,15 +37,15 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
   en costo, decisión de finalistas.
 
 ## Fase 4: optimización, validación y registro
-- [ ] T013 `06_optimizacion`: finalistas, Optuna sobre el costo, ensayos anidados en MLflow, importancia de
+- [X] T013 `06_optimizacion`: finalistas, Optuna sobre el costo, ensayos anidados en MLflow, importancia de
   parámetros y comprobación honesta contra los valores por defecto, con intervalo.
-- [ ] T014 `07_validacion_interpretacion`: calibración, decisiones congeladas en JSON antes del test, abrir el
+- [X] T014 `07_validacion_interpretacion`: calibración, decisiones congeladas en JSON antes del test, abrir el
   test (10%) una vez, intervalo, errores y carga de revisión, sensibilidad a costos, SHAP con sus límites.
   Declarar que esas filas ya se vieron en la iteración 1.
-- [ ] T015 `08_registro_modelo`: alias `champion`, ida y vuelta, `tracking/champion.json`.
-- [ ] T016 `09_inferencia`: exportar, esquema de entrada, rechazar imposibles, ficha `models/model_card.md`.
-- [ ] T017 `predict`, Streamlit (desplegables para ciudad y tipo) y `decision_framework.md` con la regla vigente.
-- [ ] T018 Borrar los notebooks con nombre viejo y actualizar enlaces.
+- [X] T015 `08_registro_modelo`: alias `champion`, ida y vuelta, `tracking/champion.json`.
+- [X] T016 `09_inferencia`: exportar, esquema de entrada, rechazar imposibles, ficha `models/model_card.md`.
+- [X] T017 `predict`, Streamlit (desplegables para ciudad y tipo) y `decision_framework.md` con la regla vigente.
+- [X] T018 Borrar los notebooks con nombre viejo y actualizar enlaces.
 
 ## Fase 5: orquestación
 - [ ] T019 `pipeline/dbt`: staging sobre `lake/raw` con pruebas de calidad.

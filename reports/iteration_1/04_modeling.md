@@ -1,3 +1,5 @@
+> **Histórico de la iteración 1.** Este documento describe esa iteración y sus cifras no están vigentes. El trabajo actual está en `notebooks/05_torneo.ipynb y notebooks/06_optimizacion.ipynb`.
+
 # Fase 4. Torneo de modelos
 
 **Notebook:** `notebooks/04_model_tournament.ipynb` (ejecutado). Mismos 5 folds estratificados sobre el 80% de entrenamiento;

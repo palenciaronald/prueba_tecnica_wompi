@@ -43,3 +43,15 @@ def make_folds(y: pd.Series) -> list[tuple]:
     cfg = load_config("data")
     skf = StratifiedKFold(n_splits=cfg["cv_folds"], shuffle=True, random_state=cfg["seed"])
     return list(skf.split(np.zeros(len(y)), y))
+
+
+def make_search_reserve(dev: pd.DataFrame, reserve_size: float = 0.2) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split the development set into a search set and a reserve that the hyperparameter search never sees.
+
+    The reserve is stratified and uses the project seed. It gives an honest comparison between tuned and
+    default hyperparameters, which cross-validation on the search set cannot give (the search optimised it).
+    """
+    cfg = load_config("data")
+    y = dev[cfg["target"]]
+    search, reserve, _, _ = train_test_split(dev, y, test_size=reserve_size, stratify=y, random_state=cfg["seed"])
+    return search.reset_index(drop=True), reserve.reset_index(drop=True)

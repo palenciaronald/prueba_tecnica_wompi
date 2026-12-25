@@ -1,3 +1,5 @@
+> **Histórico de la iteración 1.** Este documento describe esa iteración y sus cifras no están vigentes. El trabajo actual está en `notebooks/02_eda.ipynb`.
+
 # Fase 2. Entendimiento de los datos
 
 **Notebook:** `notebooks/02_data_understanding.ipynb` (ejecutado, sobre el 80% de entrenamiento: 7.992 registros).

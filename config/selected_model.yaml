@@ -1,8 +1,10 @@
-variant: lgbm_rounded|none
-model: lgbm_rounded
+# Written by notebooks/06_optimizacion.ipynb. Empty params = the library defaults of config/model.yaml.
+variant: xgb_ordinal|none
+model: xgb_ordinal
 text: none
 params: {}
-cv_qwk: 0.8270208547331755
-cv_qwk_std: 0.0029953868378923224
-cv_accuracy: 0.6208687219249203
-cv_within1: 0.9580837835912778
+cv_cost_per_1000: 822.3257495884866
+cv_qwk: 0.8235859466478259
+cv_accuracy: 0.6343843843843844
+reserve_cost_per_1000: 810.5065666041276
+data_fingerprint: 162b1844bda4

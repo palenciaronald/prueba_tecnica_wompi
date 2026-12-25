@@ -1,3 +1,5 @@
+> **Histórico de la iteración 1.** Este documento describe esa iteración y sus cifras no están vigentes. El trabajo actual está en `reports/iteration_2.md`.
+
 # Iteración 1: resumen de resultados
 
 Rama `feature/ronald`, commits locales. Sin push, merge, issues ni recursos en AWS o GitHub. `data/raw/` no se modificó.

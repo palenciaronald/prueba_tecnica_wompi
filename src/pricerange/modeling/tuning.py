@@ -126,3 +126,29 @@ def ablate_groups(X: pd.DataFrame, y, folds, cand: Candidate, text: str, factory
     out = pd.DataFrame(rows)
     out["delta_vs_all"] = out.qwk - out.qwk.iloc[0]
     return out
+
+
+def optimize_cost(cand: Candidate, cache: FoldCache, y, folds, n_trials: int, timeout: float, on_trial=None):
+    """Optuna study that MINIMISES the business cost per 1,000 (calibrated, cross-validated), for one candidate.
+
+    ``on_trial(trial_number, params, per_fold, business)`` is called after each trial (used to log to MLflow).
+    """
+    from pricerange.modeling.tournament import business_metrics
+
+    y = np.asarray(y)
+
+    def objective(trial: optuna.Trial) -> float:
+        params = _space(cand.name, trial)
+        res, oof = evaluate_variant(cand, "none", cache, y, folds, factory=factory_with(cand.name, params))
+        bm = business_metrics(y, oof, folds)
+        trial.set_user_attr("qwk", float(res["qwk"].mean()))
+        trial.set_user_attr("ece_calibrated", float(bm["ece_calibrated"]))
+        if on_trial:
+            res = res.copy()
+            res["cost_per_1000"] = bm["fold_cost"]
+            on_trial(trial.number, params, res, bm)
+        return bm["cost_per_1000"]
+
+    study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=SEED))
+    study.optimize(objective, n_trials=n_trials, timeout=timeout)
+    return study

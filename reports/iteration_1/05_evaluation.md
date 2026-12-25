@@ -1,3 +1,5 @@
+> **Histórico de la iteración 1.** Este documento describe esa iteración y sus cifras no están vigentes. El trabajo actual está en `notebooks/07_validacion_interpretacion.ipynb`.
+
 # Fase 5. Evaluación final y negocio
 
 **Notebook:** `notebooks/05_evaluation.ipynb` (ejecutado). El test (1.998 registros) se usó una sola vez.

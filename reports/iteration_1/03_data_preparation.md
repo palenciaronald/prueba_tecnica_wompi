@@ -1,3 +1,5 @@
+> **Histórico de la iteración 1.** Este documento describe esa iteración y sus cifras no están vigentes. El trabajo actual está en `notebooks/03_preprocesamiento.ipynb y notebooks/04_features.ipynb`.
+
 # Fase 3. Preparación de datos
 
 **Notebook:** `notebooks/03_data_preparation.ipynb` (ejecutado). Código en `src/pricerange/data` y `src/pricerange/features`.

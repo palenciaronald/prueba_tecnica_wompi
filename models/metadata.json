@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0-20261224",
-  "created_at": "2026-12-24T23:40:47+00:00",
+  "version": "0.1.0-20261225",
+  "created_at": "2026-12-25T19:29:00+00:00",
   "seed": 42,
-  "git_commit": "e0d6435",
-  "model": "lgbm_rounded",
+  "git_commit": "8b6a8af",
+  "model": "xgb_ordinal",
   "text": "none",
   "features": [
     "latitude",
@@ -16,9 +16,7 @@
     "MedianStudentsPerTeacher",
     "numOfBathrooms",
     "numOfBedrooms",
-    "log_lot",
     "hasSpa",
-    "home_age",
     "bath_per_bed",
     "rooms_total",
     "lot_per_bed",
@@ -57,10 +55,51 @@
     "kw_investor",
     "kw_luxury",
     "kw_water",
-    "kw_new",
-    "kw_priceamt"
+    "kw_new"
   ],
-  "params": {},
+  "variant": "xgb_ordinal|none",
+  "params": {
+    "base_score": null,
+    "booster": null,
+    "callbacks": null,
+    "colsample_bylevel": null,
+    "colsample_bynode": null,
+    "colsample_bytree": 0.8,
+    "device": null,
+    "early_stopping_rounds": null,
+    "enable_categorical": true,
+    "eval_metric": null,
+    "feature_types": null,
+    "feature_weights": null,
+    "gamma": null,
+    "grow_policy": null,
+    "importance_type": null,
+    "interaction_constraints": null,
+    "learning_rate": 0.05,
+    "max_bin": null,
+    "max_cat_threshold": null,
+    "max_cat_to_onehot": null,
+    "max_delta_step": null,
+    "max_depth": 5,
+    "max_leaves": null,
+    "min_child_weight": null,
+    "missing": NaN,
+    "monotone_constraints": null,
+    "multi_strategy": null,
+    "n_estimators": 300,
+    "n_jobs": 4,
+    "num_parallel_tree": null,
+    "objective": "binary:logistic",
+    "random_state": 42,
+    "reg_alpha": null,
+    "reg_lambda": null,
+    "sampling_method": null,
+    "scale_pos_weight": null,
+    "subsample": 0.8,
+    "tree_method": "hist",
+    "validate_parameters": null,
+    "verbosity": 0
+  },
   "class_order": [
     "0-250000",
     "250000-350000",
@@ -70,34 +109,61 @@
   ],
   "n_train": 7992,
   "cv_metrics": {
-    "accuracy": 0.6208708708708709,
-    "within1": 0.9580830830830831,
-    "mean_rank_error": 0.42742742742742745,
-    "qwk": 0.8270357016961235,
-    "macro_f1": 0.6283099294904773,
-    "rps": 0.08071618191811275,
-    "log_loss": 0.981634897034257,
-    "ece": 0.08830569776026419,
-    "recall_0": 0.5080160320641283,
-    "recall_1": 0.6346255974508762,
-    "recall_2": 0.6160957041870582,
-    "recall_3": 0.5891089108910891,
-    "recall_4": 0.7262723521320495
+    "accuracy": 0.6343843843843844,
+    "within1": 0.9513263263263263,
+    "mean_rank_error": 0.4241741741741742,
+    "qwk": 0.8235859466478259,
+    "macro_f1": 0.6386579664563464,
+    "rps": 0.0764786900736796,
+    "log_loss": 0.9303097891507982,
+    "ece": 0.013978270155174648,
+    "recall_0": 0.5060120240480962,
+    "recall_1": 0.648964418481147,
+    "recall_2": 0.5551930396954867,
+    "recall_3": 0.6496149614961496,
+    "recall_4": 0.7847317744154058
   },
-  "test_metrics": {
-    "accuracy": 0.6406406406406406,
-    "within1": 0.9679679679679679,
-    "mean_rank_error": 0.3948948948948949,
-    "qwk": 0.8495086920405098,
-    "macro_f1": 0.6517704799065764,
-    "rps": 0.07512052436709678,
-    "log_loss": 0.9242998484317592,
-    "ece": 0.1069966040383093,
-    "recall_0": 0.5783132530120482,
-    "recall_1": 0.6454352441613588,
-    "recall_2": 0.6391304347826087,
-    "recall_3": 0.5956043956043956,
-    "recall_4": 0.7355371900826446
+  "cv_metrics_uncalibrated": {
+    "accuracy": 0.6343843843843844,
+    "within1": 0.9513263263263263,
+    "mean_rank_error": 0.4241741741741742,
+    "qwk": 0.8235859466478259,
+    "macro_f1": 0.6386579664563464,
+    "rps": 0.07645861124582369,
+    "log_loss": 0.9451927161319814,
+    "ece": 0.04113814909805075,
+    "recall_0": 0.5060120240480962,
+    "recall_1": 0.648964418481147,
+    "recall_2": 0.5551930396954867,
+    "recall_3": 0.6496149614961496,
+    "recall_4": 0.7847317744154058
+  },
+  "cv_cost_per_1000": 822.3257495884866,
+  "calibration": {
+    "method": "temperature",
+    "temperature": 1.23629597187244
+  },
+  "business": {
+    "unit": "relative cost units (1 = cost of one detailed review)",
+    "review_cost": 1.0,
+    "review_accuracy": 1.0,
+    "error_cost_by_distance": [
+      0.0,
+      2.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "error_cost_matrix": null,
+    "review_capacity": 0.3,
+    "audit_rate": 0.05,
+    "audit_seed": 42,
+    "per": 1000,
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 42,
+      "level": 0.95
+    }
   },
   "reference_distributions": {
     "features": {
@@ -364,11 +430,11 @@
     },
     "prediction": {
       "props": [
-        0.08483483483483484,
-        0.2516266266266266,
-        0.2844094094094094,
-        0.21771771771771772,
-        0.1614114114114114
+        0.08495995995995996,
+        0.25475475475475473,
+        0.24211711711711711,
+        0.24136636636636635,
+        0.1768018018018018
       ]
     }
   },
@@ -378,5 +444,10 @@
     "geo",
     "categories",
     "signals"
+  ],
+  "dropped_features": [
+    "home_age",
+    "log_lot",
+    "kw_priceamt"
   ]
 }

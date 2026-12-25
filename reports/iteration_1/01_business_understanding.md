@@ -1,3 +1,5 @@
+> **Histórico de la iteración 1.** Este documento describe esa iteración y sus cifras no están vigentes. El trabajo actual está en `notebooks/01_caso_negocio.ipynb`.
+
 # Fase 1. Entendimiento del negocio
 
 **Notebook:** `notebooks/01_business.ipynb` (ejecutado). Cifras sobre el 80% de entrenamiento (7.992 registros).
