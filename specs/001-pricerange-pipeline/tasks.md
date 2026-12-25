@@ -54,8 +54,8 @@ Marcar `[X]` al terminar. Un commit por fase en `feature/ronald`.
 - [X] T033 [US6] `infra/cloudformation.yaml` (bucket privado, proveedor y rol OIDC limitado a main, alerta de presupuesto) e instrucciones en `infra/README.md`; NO desplegar
 
 ## Phase 9: Entregables y cierre
-- [ ] T034 [P] Diagramas C4 en `docs/architecture/{context,containers,components}.md`, AWS, distinguiendo desplegado de diseñado, con Glue, Athena y predicciones particionadas
-- [ ] T035 [P] Revisión de literatura en `docs/literature.md`, solo referencias abiertas y verificadas
+- [X] T034 [P] Diagramas C4 en `docs/architecture/{context,containers,components}.md`, AWS, distinguiendo desplegado de diseñado, con Glue, Athena y predicciones particionadas
+- [X] T035 [P] Revisión de literatura en `docs/literature.md`, solo referencias abiertas y verificadas
 - [ ] T036 Informe en `reports/technical_report.md`, con resumen ejecutivo y recomendación de capturar el precio exacto
 - [ ] T037 Máximo 5 diapositivas en `reports/slides.md` y su PDF
 - [ ] T038 Crear plantilla de issues con las tareas en `docs/issues.md` (no publicarlos en GitHub)
