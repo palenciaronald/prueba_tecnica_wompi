@@ -23,6 +23,20 @@ required_columns:
   - MedianStudentsPerTeacher
   - numOfBathrooms
   - numOfBedrooms
+numeric_columns:        # single source of the numeric predictors (loader, features and drift read this)
+  - latitude
+  - longitude
+  - garageSpaces
+  - yearBuilt
+  - numOfPatioAndPorchFeatures
+  - lotSizeSqFt
+  - avgSchoolRating
+  - MedianStudentsPerTeacher
+  - numOfBathrooms
+  - numOfBedrooms
+categorical_columns: [city, homeType, hasSpa]
+boolean_columns: [hasSpa]
 seed: 42
-test_size: 0.2
+test_size: 0.2          # original hold-out of iteration 1 (the 80% development set is unchanged)
+holdout_split: 0.5      # the 20% is halved: 10% test and 10% simulated production (FR-116)
 cv_folds: 5

@@ -13,18 +13,18 @@ class SchemaError(ValueError):
     """Raised when an input frame does not match the expected schema."""
 
 
-NUMERIC = [
-    "latitude",
-    "longitude",
-    "garageSpaces",
-    "yearBuilt",
-    "numOfPatioAndPorchFeatures",
-    "lotSizeSqFt",
-    "avgSchoolRating",
-    "MedianStudentsPerTeacher",
-    "numOfBathrooms",
-    "numOfBedrooms",
-]
+NUMERIC: list[str] = list(load_config("data")["numeric_columns"])
+
+
+def _check_boolean(df: pd.DataFrame, col: str) -> None:
+    """Boolean columns accept bool dtype, or numeric 0/1 (nulls allowed); anything else is a schema error."""
+    s = df[col]
+    if pd.api.types.is_bool_dtype(s):
+        return
+    if pd.api.types.is_numeric_dtype(s) and set(s.dropna().unique()) <= {0, 1}:
+        return
+    bad = sorted(map(str, set(s.dropna().unique())))[:5]
+    raise SchemaError(f"Column {col} must be boolean (true/false or 0/1); found {', '.join(bad)}")
 
 
 def validate_frame(df: pd.DataFrame, with_target: bool = False) -> pd.DataFrame:
@@ -52,6 +52,8 @@ def validate_frame(df: pd.DataFrame, with_target: bool = False) -> pd.DataFrame:
                 pd.to_numeric(df[col])
             except (ValueError, TypeError) as exc:
                 raise SchemaError(f"Column {col} must be numeric") from exc
+    for col in cfg["boolean_columns"]:
+        _check_boolean(df, col)
     return df
 
 
@@ -61,4 +63,10 @@ def load_raw(path: str | Path | None = None, with_target: bool = True) -> pd.Dat
     path = Path(path) if path else ROOT / cfg["raw_path"]
     if not path.exists():
         raise FileNotFoundError(f"Input file not found: {path}")
-    return validate_frame(pd.read_csv(path), with_target=with_target)
+    try:
+        frame = pd.read_csv(path)
+    except pd.errors.EmptyDataError as exc:
+        raise SchemaError(f"The file is empty (no header): {path}") from exc
+    except pd.errors.ParserError as exc:
+        raise SchemaError(f"The file is not a valid CSV: {path} ({exc})") from exc
+    return validate_frame(frame, with_target=with_target)

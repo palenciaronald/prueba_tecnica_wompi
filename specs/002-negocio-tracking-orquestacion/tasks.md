@@ -5,13 +5,13 @@ notebooks ejecutados de principio a fin, sin filas crudas, con hallazgo e implic
 Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/notebooks/`.
 
 ## Fase 0: base sana
-- [ ] T001 Commit inicial: `specs/002-*`, `.specify/feature.json` y el notebook 02 ya ampliado.
-- [ ] T002 Parámetros en `config/model.yaml`; metadata guarda los efectivos.
-  - [ ] T002.1 Sacar hiperparámetros y semilla de `modeling/registry.py`.
-  - [ ] T002.2 Lista de columnas en una sola fuente (`config/data.yaml`).
-- [ ] T003 Validar `hasSpa` y CSV vacío sin traceback; tests.
-- [ ] T004 Renombrar el proyecto en `pyproject.toml` a `pricerange` y regenerar `uv.lock`.
-- [ ] T005 Partición 80/10/10 (FR-116) en `data/split.py`, con tests de que no hay solapamiento y de que el
+- [X] T001 Commit inicial: `specs/002-*`, `.specify/feature.json` y el notebook 02 ya ampliado.
+- [X] T002 Parámetros en `config/model.yaml`; metadata guarda los efectivos.
+  - [X] T002.1 Sacar hiperparámetros y semilla de `modeling/registry.py`.
+  - [X] T002.2 Lista de columnas en una sola fuente (`config/data.yaml`).
+- [X] T003 Validar `hasSpa` y CSV vacío sin traceback; tests.
+- [X] T004 Renombrar el proyecto en `pyproject.toml` a `pricerange` y regenerar `uv.lock`.
+- [X] T005 Partición 80/10/10 (FR-116) en `data/split.py`, con tests de que no hay solapamiento y de que el
   80% es el mismo de antes.
 
 ## Fase 1: caso de negocio (`01_caso_negocio`)
@@ -60,3 +60,14 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
 - [ ] T026 README: métrica, tracking, DAG, notebooks y declaración de IA exacta (Claude Code: exploración,
   specs, revisión y EDA ampliado; Kiro: implementación). No afirmar revisión del autor.
 - [ ] T027 Clon limpio, análisis de consistencia y `reports/iteration_2.md`.
+
+## Fase 7: cierre de brechas (pedidas por el autor)
+- [ ] T028 `notebooks/00_resumen.ipynb`: reúne en UN notebook la experimentación, la evaluación y la selección del modelo y de
+  sus hiperparámetros (lo que pide el enunciado). Se lee solo, ejecutado, con enlaces a los notebooks 01 a 09.
+- [ ] T029 README: sección "cómo revisar esto en 5 minutos". Entrenar y predecir funcionan sin MLflow, dbt ni Airflow (con prueba).
+- [ ] T030 Simulación de monitoreo con la producción simulada: un lote normal y otro con deriva inyectada y rotulada como simulada,
+  precios reales con rezago; mostrar qué alerta se dispara y qué acción se toma.
+- [ ] T031 Muestra de auditoría: un porcentaje aleatorio configurable (5%) de los no revisados va a revisión para medir el desempeño
+  sin sesgo; su costo entra en la métrica. Con test.
+- [ ] T032 Inmuebles actualizados: el mismo `uid` puede llegar en varios lotes. Guardar por `uid`, `scoring_date` y `model_version`; al
+  llegar el precio, cruzar con la última predicción anterior a la venta. Con test.

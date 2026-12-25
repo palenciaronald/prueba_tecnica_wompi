@@ -22,18 +22,7 @@ from pricerange.data.masking import mask_prices
 
 PREDICTOR_EXCLUDE = ("uid", "priceRange")
 
-BASE_NUMERIC = [
-    "latitude",
-    "longitude",
-    "garageSpaces",
-    "yearBuilt",
-    "numOfPatioAndPorchFeatures",
-    "lotSizeSqFt",
-    "avgSchoolRating",
-    "MedianStudentsPerTeacher",
-    "numOfBathrooms",
-    "numOfBedrooms",
-]
+BASE_NUMERIC: list[str] = list(load_config("data")["numeric_columns"])
 
 # Keyword flags built from the (masked) description.
 KEYWORDS = {

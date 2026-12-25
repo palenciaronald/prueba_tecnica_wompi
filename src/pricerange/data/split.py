@@ -1,4 +1,10 @@
-"""Stratified 80/20 split. The 20% test set is only used for the final evaluation."""
+"""Partitions: 80% development, 10% test and 10% simulated production (FR-116).
+
+``make_split`` is the original stratified 80/20 split of iteration 1 (the 80% is unchanged). The 20% is then
+halved, stratified and with the same seed: one half is the test partition (used once, notebook 07) and the
+other the simulated production, used only by the DAG, the monitoring and inference. The data has no dates,
+so this is not an out-of-time split.
+"""
 
 from __future__ import annotations
 
@@ -17,6 +23,17 @@ def make_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         df, y, test_size=cfg["test_size"], stratify=y, random_state=cfg["seed"]
     )
     return x_train, x_test
+
+
+def make_partitions(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Return ``(development, test, simulated_production)`` as 80% / 10% / 10%."""
+    cfg = load_config("data")
+    dev, hold = make_split(df)
+    y = hold[cfg["target"]]
+    test, sim, _, _ = train_test_split(
+        hold, y, test_size=cfg["holdout_split"], stratify=y, random_state=cfg["seed"]
+    )
+    return dev, test, sim
 
 
 def make_folds(y: pd.Series) -> list[tuple]:

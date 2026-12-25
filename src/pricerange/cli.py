@@ -25,7 +25,12 @@ def _cmd_train(args) -> int:
 def _cmd_predict(args) -> int:
     from pricerange.predict import predict_frame
 
-    df = pd.read_csv(args.input)
+    try:
+        df = pd.read_csv(args.input)
+    except pd.errors.EmptyDataError as exc:
+        raise SchemaError(f"The input file is empty (no header): {args.input}") from exc
+    except pd.errors.ParserError as exc:
+        raise SchemaError(f"The input file is not a valid CSV: {args.input} ({exc})") from exc
     out = predict_frame(df, model_dir=args.model_dir, scoring_date=args.scoring_date)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(args.output, index=False)

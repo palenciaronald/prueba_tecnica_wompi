@@ -79,3 +79,48 @@ def test_split_is_stratified_disjoint_and_reproducible(synthetic):
     full = synthetic.priceRange.value_counts(normalize=True)
     part = a_test.priceRange.value_counts(normalize=True)
     assert (full - part).abs().max() < 0.03
+
+
+def test_make_partitions_80_10_10_no_overlap():
+    from pricerange.data import make_partitions, make_split
+    from tests.conftest import make_synthetic
+
+    df = make_synthetic(1000, seed=3)
+    dev, test, sim = make_partitions(df)
+    assert (len(dev), len(test), len(sim)) == (800, 100, 100)
+    ids = [set(x.uid) for x in (dev, test, sim)]
+    assert not (ids[0] & ids[1]) and not (ids[0] & ids[2]) and not (ids[1] & ids[2])
+    assert set.union(*ids) == set(df.uid)
+    old_train, old_test = make_split(df)
+    assert set(dev.uid) == set(old_train.uid)  # the 80% is the same as in iteration 1
+    assert set(test.uid) | set(sim.uid) == set(old_test.uid)
+    dev2, test2, sim2 = make_partitions(df)
+    assert list(test.uid) == list(test2.uid) and list(sim.uid) == list(sim2.uid)  # reproducible
+
+
+def test_has_spa_must_be_boolean():
+    import pytest
+
+    from pricerange.data import SchemaError, validate_frame
+    from tests.conftest import make_synthetic
+
+    df = make_synthetic(20, with_target=False)
+    validate_frame(df)
+    df["hasSpa"] = df["hasSpa"].map({True: "yes", False: "no"})
+    with pytest.raises(SchemaError, match="hasSpa"):
+        validate_frame(df)
+    df["hasSpa"] = [1, 0] * 10
+    validate_frame(df)
+
+
+def test_empty_and_header_less_csv(tmp_path, capsys):
+    from pricerange.cli import main
+
+    empty = tmp_path / "empty.csv"
+    empty.write_text("")
+    out = tmp_path / "out.csv"
+    assert main(["predict", "--input", str(empty), "--output", str(out)]) == 2
+    assert "empty" in capsys.readouterr().err
+    assert not out.exists()
+    assert main(["train", "--data", str(empty)]) == 2
+    assert "empty" in capsys.readouterr().err

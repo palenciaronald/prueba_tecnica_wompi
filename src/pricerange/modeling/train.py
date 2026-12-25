@@ -30,6 +30,17 @@ def _git_commit() -> str | None:
         return None
 
 
+def effective_params(pipe) -> dict:
+    """Hyperparameters actually used by the fitted estimator (defaults included), JSON-serialisable."""
+    est = pipe[-1] if hasattr(pipe, "steps") else pipe
+    while hasattr(est, "estimator") and not hasattr(est, "get_booster") and est.estimator is not None:
+        est = est.estimator
+    if hasattr(est, "steps"):  # scikit-learn pipeline: report the last step
+        est = est.steps[-1][1]
+    params = est.get_params(deep=False)
+    return {k: v for k, v in sorted(params.items()) if isinstance(v, str | int | float | bool) or v is None}
+
+
 def artifact_paths(model_dir: str | Path | None = None) -> tuple[Path, Path]:
     cfg = load_config("model")["artifacts"]
     if model_dir:
@@ -43,7 +54,7 @@ def train(data_path: str | Path | None = None, model_dir: str | Path | None = No
     data_cfg = load_config("data")
     sel = load_selection()
     df = load_raw(data_path)
-    train_df, _test = make_split(df)  # the test partition is never used to fit
+    train_df, _test = make_split(df)  # the 20% hold-out (test and simulated production) never fits
     train_df = train_df.reset_index(drop=True)
     classes = data_cfg["class_order"]
     y = train_df[data_cfg["target"]].map({c: i for i, c in enumerate(classes)}).to_numpy()
@@ -64,7 +75,7 @@ def train(data_path: str | Path | None = None, model_dir: str | Path | None = No
         "model": sel["model"],
         "text": sel["text"],
         "features": list(pipe["features"].feature_names_),
-        "params": sel.get("params", {}),
+        "params": effective_params(pipe),
         "class_order": classes,
         "n_train": int(len(train_df)),
         "cv_metrics": cv_metrics,

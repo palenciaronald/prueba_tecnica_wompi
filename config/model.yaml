@@ -22,3 +22,15 @@ text:
 artifacts:
   model_path: models/model.joblib
   metadata_path: models/metadata.json
+
+# Default hyperparameters of every library (the tournament runs with these, FR-113). The seed comes from
+# config/data.yaml. Optimised values are written to config/selected_model.yaml by notebook 06.
+defaults:
+  lgbm: {n_estimators: 300, learning_rate: 0.05, num_leaves: 31, min_child_samples: 20, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8, verbose: -1, n_jobs: 4}
+  xgb: {n_estimators: 300, learning_rate: 0.05, max_depth: 5, subsample: 0.8, colsample_bytree: 0.8, tree_method: hist, n_jobs: 4, verbosity: 0}
+  catboost: {iterations: 300, depth: 6, learning_rate: 0.08, verbose: 0, thread_count: 4, allow_writing_files: false}
+  logreg: {C: 1.0, max_iter: 2000}
+  ridge: {alpha: 10.0}
+  random_forest: {n_estimators: 400, min_samples_leaf: 2, n_jobs: 4}
+  extra_trees: {n_estimators: 400, min_samples_leaf: 2, n_jobs: 4}
+  knn_location: {n_neighbors: 25}

@@ -7,19 +7,8 @@ import pandas as pd
 
 from pricerange.config import load_config
 
-NUMERIC_COLS = [
-    "latitude",
-    "longitude",
-    "garageSpaces",
-    "yearBuilt",
-    "numOfPatioAndPorchFeatures",
-    "lotSizeSqFt",
-    "avgSchoolRating",
-    "MedianStudentsPerTeacher",
-    "numOfBathrooms",
-    "numOfBedrooms",
-]
-CATEGORICAL_COLS = ["city", "homeType", "hasSpa"]
+NUMERIC_COLS: list[str] = list(load_config("data")["numeric_columns"])
+CATEGORICAL_COLS: list[str] = list(load_config("data")["categorical_columns"])
 EPS = 1e-4
 
 

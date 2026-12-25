@@ -8,15 +8,11 @@ from collections.abc import Callable
 import numpy as np
 import optuna
 import pandas as pd
-from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
-from sklearn.linear_model import Ridge
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 from pricerange.config import load_config
 from pricerange.features import FeatureBuilder
 from pricerange.modeling.ordinal import OrdinalClassifier, RoundedRegressor
-from pricerange.modeling.registry import SEED, Candidate, _cat, _lgbm, _lgbm_reg, _logreg, _xgb
+from pricerange.modeling.registry import SEED, Candidate, _cat, _et, _lgbm, _lgbm_reg, _logreg, _rf, _ridge, _xgb
 from pricerange.modeling.tournament import FoldCache, evaluate_variant
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -80,15 +76,15 @@ def factory_with(name: str, p: dict) -> Callable[[], object]:
     if name == "catboost_ordinal":
         return lambda: OrdinalClassifier(_cat(**p))
     if name == "rf_multinomial":
-        return lambda: RandomForestClassifier(min_samples_split=2, n_jobs=4, random_state=SEED, **p)
+        return lambda: _rf(**p)
     if name == "extratrees_multinomial":
-        return lambda: ExtraTreesClassifier(n_jobs=4, random_state=SEED, **p)
+        return lambda: _et(**p)
     if name == "logreg_multinomial":
         return lambda: _logreg(**p)
     if name == "logreg_ordinal":
         return lambda: OrdinalClassifier(_logreg(**p))
     if name == "ridge_rounded":
-        return lambda: RoundedRegressor(make_pipeline(StandardScaler(), Ridge(**p)))
+        return lambda: RoundedRegressor(_ridge(**p))
     raise KeyError(name)
 
 
