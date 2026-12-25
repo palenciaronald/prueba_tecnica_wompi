@@ -69,6 +69,7 @@ def test_same_day_two_model_versions_prefer_the_higher_version():
 
 
 def test_lake_partitions_by_date_and_version_and_keeps_old_versions(tmp_path):
+    pytest.importorskip("pyarrow")
     base = pd.DataFrame({"uid": [1, 2], "priceRange": ["0-250000", "650000+"], "scoring_date": "2026-01-05", "model_version": "v1"})
     write_predictions(base, tmp_path)
     write_predictions(base.assign(model_version="v2"), tmp_path)             # new version: new partition, old one stays
@@ -91,6 +92,7 @@ def trained(tmp_path_factory):
 
 
 def test_same_uid_in_several_batches_is_stored_and_crossed_by_the_last_scoring(trained, tmp_path):
+    pytest.importorskip("pyarrow")
     from pricerange.monitoring.simulation import run_simulation
 
     sim = make_synthetic(400, seed=11)

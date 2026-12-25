@@ -55,9 +55,9 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
 - [X] T023 Diagramas C4 y PDF de una página (corregir tamaño de lote y flechas cruzadas).
 
 ## Fase 6: relato
-- [ ] T024 Informe técnico con figuras, costo de negocio y tabla de acciones.
-- [ ] T025 Máximo 5 láminas, una idea y una figura cada una; revisar el PDF como imagen.
-- [ ] T026 README: métrica, tracking, DAG, notebooks y declaración de IA exacta (Claude Code: exploración,
+- [X] T024 Informe técnico con figuras, costo de negocio y tabla de acciones.
+- [X] T025 Máximo 5 láminas, una idea y una figura cada una; revisar el PDF como imagen.
+- [X] T026 README: métrica, tracking, DAG, notebooks y declaración de IA exacta (Claude Code: exploración,
   specs, revisión y EDA ampliado; Kiro: implementación). No afirmar revisión del autor.
 - [ ] T027 Clon limpio, análisis de consistencia y `reports/iteration_2.md`.
 

@@ -2,104 +2,182 @@
 
 ## 1. Descripción general del problema y de la solución
 
-Una plataforma inmobiliaria recibe cada semana un lote de inmuebles nuevos o actualizados y necesita estimar su rango de precio
-de venta. Con la estimación, los equipos de análisis y de negocio deciden a qué inmuebles dedicarles una revisión detallada. El
-precio real llega semanas después.
+Una plataforma inmobiliaria recibe cada semana un lote de inmuebles nuevos o actualizados. Para cada uno hay que estimar su rango de
+precio de venta, y con esa estimación los equipos de análisis y de negocio deciden a qué inmuebles dedicarles una revisión detallada.
+El precio real llega semanas después.
 
-El objetivo `priceRange` tiene 5 rangos ordenados (`0-250000` < `250000-350000` < `350000-450000` < `450000-650000` < `650000+`),
-así que se trata como clasificación ordinal: la métrica principal es el kappa cuadrático y se reportan también el acierto,
-el acierto a ±1 rango, el error medio en rangos y el recall por rango.
+El objetivo `priceRange` tiene 5 rangos ordenados, de `0-250000` a `650000+`. La solución tiene dos partes:
 
-**Solución.** Un torneo de 14 modelos candidatos, con y sin texto, con los mismos 5 folds (ver `notebooks/04_model_tournament.ipynb`).
-El modelo elegido fue **LightGBM como regresión sobre el rango, redondeada** (`lgbm_rounded`), sin texto. Sus resultados:
+1. **Un modelo** que estima el rango de cada inmueble con probabilidades calibradas. Es XGBoost ordinal (Frank y Hall) con 50 variables
+   y los parámetros por defecto de la librería, elegido en un torneo de 18 variantes.
+2. **Una regla de revisión.** Se revisa un inmueble cuando el costo esperado de aceptar la estimación supera el costo de revisarlo, hasta
+   el 30% del lote. Además, el 5% de los no revisados se audita al azar.
 
-| Métrica | Validación cruzada (5 folds, 80%) | Test (20%, usado una vez) |
+**Métrica principal: el costo por 1.000 inmuebles.** La matriz de costos está en `config/business.yaml` y son **supuestos**: revisar
+cuesta 1, fallar por un rango 2 y fallar por dos o más 8. El kappa cuadrático y el recall por rango se reportan como controles.
+
+| Métrica | Validación cruzada (5 folds, 80%) | Prueba (10%, no limpia) |
 |---|---|---|
-| Kappa cuadrático | 0,827 | 0,850 |
-| Acierto | 62,1% | 64,1% |
-| Acierto ±1 rango | 95,8% | 96,8% |
-| Error medio en rangos | 0,427 | 0,395 |
+| Costo por 1.000 inmuebles (revisar todo = 1.000) | 822 | 801 |
+| Kappa cuadrático | 0,824 | 0,836 (IC 95% 0,810 a 0,861) |
+| Acierto | 63,4% | 64,5% |
+| Acierto ±1 rango | 95,1% | 96,1% |
+| ECE (calibración) | 0,014 | 0,028 |
 
-La salida de la inferencia incluye `uid`, la clase predicha, probabilidades por rango, confianza y una marca de revisión detallada.
-Los resultados, la calibración y las limitaciones están en `notebooks/05_evaluation.ipynb` y `reports/`.
+Las filas de prueba ya se vieron en la iteración 1. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
+nada. Más detalle en `reports/technical_report.md`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
+
+### Cómo revisar esto en 5 minutos
+
+Entrenar y predecir **no necesitan** MLflow, dbt ni Airflow. Basta con `uv sync`; `tests/test_minimal_env.py` lo comprueba bloqueando
+esos paquetes.
+
+```bash
+uv sync                                                                     # 1. entorno (~1 min)
+uv run python -m pricerange.cli train --data data/raw/challenge_train.csv   # 2. entrena (~30 s) y deja models/
+uv run python -c "import pandas as pd; pd.read_csv('data/raw/challenge_train.csv').drop(columns='priceRange').tail(100).to_csv('/tmp/lote.csv', index=False)"
+uv run python -m pricerange.cli predict --input /tmp/lote.csv --output /tmp/pred.csv   # 3. predice
+uv run pytest -q                                                            # 4. pruebas
+```
+
+El lote de ejemplo solo sirve para ver el formato de la salida: son filas del propio archivo de entrenamiento, así que no mide nada.
+
+Luego, en este orden:
+
+1. `notebooks/00_resumen.ipynb`: experimentación, evaluación y selección del modelo y de sus hiperparámetros en un solo notebook, con
+   enlaces a los demás.
+2. `reports/technical_report.md`: resultados, costo para el negocio y tabla de acciones.
+3. `docs/architecture/system_batch.pdf`: el sistema batch en una página.
+4. `reports/monitoring_simulation.md`: qué alerta suena ante una falla simulada y qué se hace.
 
 ## 2. Entorno de ejecución
 
-- Python 3.12 y [`uv`](https://docs.astral.sh/uv/) como gestor de dependencias (`pyproject.toml` y `uv.lock`).
-- Crear el entorno desde un clon nuevo:
+- Python 3.12 y [`uv`](https://docs.astral.sh/uv/) como gestor (`pyproject.toml` y `uv.lock`).
+- `uv sync` instala lo necesario para entrenar, predecir, la interfaz y las pruebas.
+- Los grupos opcionales solo hacen falta para el flujo completo:
 
-```bash
-uv sync
-```
+| Grupo | Para qué | Instalar |
+|---|---|---|
+| `tracking` | MLflow local: ensayos, registro y alias `champion` (`tracking/README.md`) | `uv sync --group tracking` |
+| `pipeline` | dbt-duckdb y pyarrow: lago local, staging con pruebas de calidad y marts (`pipeline/README.md`) | `uv sync --group pipeline` |
+| Airflow | En un entorno propio (`pipeline/.airflow-venv`), porque sus dependencias chocan con las de ML | ver `pipeline/README.md` |
 
-Para abrir los notebooks: `uv run python -m ipykernel install --user --name pricerange` y seleccionar ese kernel.
+- Notebooks: `uv sync --all-groups` y `uv run python -m ipykernel install --user --name pricerange`; luego se elige ese kernel.
 
 ## 3. Cómo entrenar el modelo
 
-Ver la sección 5 para ubicar el CSV. Luego, un solo comando va del dato crudo al artefacto:
+Con el CSV en su lugar (sección 5), un solo comando va del dato crudo al artefacto:
 
 ```bash
 uv run python -m pricerange.cli train --data data/raw/challenge_train.csv
 ```
 
-Genera `models/model.joblib` (pipeline completo: features y modelo) y `models/metadata.json` (versión, fecha, semilla 42,
-commit, parámetros, variables, métricas de validación cruzada y distribuciones de referencia para el monitoreo). Tarda unos
-20 segundos en un portátil. Los parámetros viven en `config/` (no en el código); `config/selected_model.yaml` guarda el modelo
-elegido por el torneo.
+El comando hace esto:
 
-Para medir el modelo sobre el 20% de test apartado (partición estratificada, semilla 42):
+- Usa el 80% de desarrollo: partición estratificada con semilla 42; la prueba y la producción simulada no entran.
+- Calcula predicciones fuera de fold para calibrar con una temperatura y para medir el costo.
+- Escribe `models/model.joblib` (variables + modelo + calibración) y `models/metadata.json`. La metadata guarda versión, fecha, commit,
+  semilla, parámetros efectivos, variables, métricas, costo y distribuciones de referencia para el monitoreo.
 
-```bash
-uv run python -m pricerange.cli evaluate --data data/raw/challenge_train.csv
-```
+El comportamiento se cambia sin tocar el código:
+
+| Archivo | Qué controla |
+|---|---|
+| `config/model.yaml` | Parámetros por defecto, variables (`features.groups` y `features.drop`) y presupuesto de Optuna |
+| `config/selected_model.yaml` | Modelo elegido (lo escribe el notebook 06) |
+| `config/business.yaml` | Costos y capacidad |
+| `config/data.yaml` | Columnas y rangos imposibles |
+| `config/monitoring.yaml` | Umbrales y acciones del monitoreo |
+
+Para medir el modelo en el 10% de prueba: `uv run python -m pricerange.cli evaluate`. Solo informa y no modifica el artefacto.
 
 ## 4. Cómo generar inferencias
 
-El CSV de entrada tiene el mismo esquema que `challenge_train.csv` sin la columna `priceRange`:
+El CSV de entrada tiene el mismo esquema que `challenge_train.csv`, sin `priceRange`:
 
 ```bash
 uv run python -m pricerange.cli predict --input ruta/entrada.csv --output ruta/salida.csv
 ```
 
-La salida tiene `uid` y `priceRange` (clase predicha) en las dos primeras columnas, más `p_0..p_4`, `confidence`, `needs_review`,
-`model_version` y `scoring_date`. Si falta una columna requerida, hay `uid` repetidos o nulos, o una columna numérica trae texto,
-el comando termina con código distinto de cero, nombra el problema y no escribe la salida. Un lote de 10.000 inmuebles se predice en
-unos 2 segundos (medido al ejecutar el comando completo, incluido el arranque).
+La salida empieza con `uid` y `priceRange` (clase predicha) y sigue con estas columnas:
 
-Otros comandos: `monitor` (PSI, CSI y desempeño cuando llegan los precios reales) y la interfaz web:
-`uv run streamlit run app/streamlit_app.py`.
+- `p_0..p_4`: probabilidades calibradas por rango.
+- `confidence`: probabilidad del rango predicho.
+- `expected_cost`: costo esperado de aceptar la estimación.
+- `needs_review`: si conviene una revisión detallada.
+- `audit_sample`: si el inmueble entra en la muestra de auditoría.
+- `model_version` y `scoring_date`.
+
+Si el lote tiene un problema, el comando termina con código 2, nombra el problema y no escribe la salida. Esto pasa cuando:
+
+- falta una columna;
+- hay `uid` repetidos o nulos;
+- una columna numérica trae texto;
+- `hasSpa` no es booleano;
+- hay valores imposibles (por ejemplo, el año 3000);
+- el archivo está vacío.
+
+Un lote de 10.000 inmuebles se predice en unos 2 segundos. Con `--lake-dir lake`, la salida se guarda además en Parquet particionado
+por `scoring_date` y `model_version`.
+
+Otros comandos:
+
+- `monitor`: PSI, CSI, y desempeño y costo cuando llegan los precios.
+- `simulate`: simulación de monitoreo con la producción simulada.
+- Interfaz web: `uv run streamlit run app/streamlit_app.py`. Usa la misma función `predict_frame`; ciudad y tipo se eligen en listas.
+
+**Flujo semanal completo** (opcional): `pipeline/run_dag.sh score_weekly 2026-01-05 --conf '{"week": 1}'` corre ingesta, dbt staging
+con pruebas de calidad, predicción, dbt marts y monitoreo. `retrain` espera una aprobación manual. Ver `pipeline/README.md`.
+
+### Los notebooks
+
+| Notebook | Qué responde |
+|---|---|
+| `00_resumen` | Todo el recorrido en uno: experimentación, evaluación y selección del modelo y sus hiperparámetros |
+| `01_caso_negocio` | La pregunta, la matriz de costos y contra qué nos comparamos |
+| `02_eda` | Qué hay en los datos y qué decisiones salen de ahí |
+| `03_preprocesamiento` | Validación, enmascarado, partición 80/10/10 y folds |
+| `04_features` | Qué variables entran y salen, con el efecto medido de cada grupo |
+| `05_torneo` | 18 variantes con parámetros por defecto, ordenadas por costo |
+| `06_optimizacion` | Optuna sobre los 3 finalistas y la comprobación en inmuebles reservados |
+| `07_validacion_interpretacion` | Calibración, decisiones congeladas, prueba abierta una vez, sensibilidad y SHAP |
+| `08_registro_modelo` | Registro en MLflow con el alias `champion` |
+| `09_inferencia` | Exportación, esquema de entrada, rechazos y ficha del modelo |
 
 ## 5. Ubicación de `challenge_train.csv`
 
-Colocar el archivo en **`data/raw/challenge_train.csv`**. No está incluido en el repositorio (`.gitignore` excluye `data/raw/*` y los CSV).
+Colocar el archivo en **`data/raw/challenge_train.csv`**. No está en el repositorio: `.gitignore` excluye `data/raw/*` y los CSV.
 
 ## 6. Declaración de uso de IA generativa
 
 | Herramienta | Tipo de uso | Flujo de trabajo |
 |---|---|---|
-| Claude Code | Generación inicial de código y boilerplate, revisión, ayuda conceptual y redacción de documentos | Se definió la constitución, la especificación y el plan con Spec Kit; el asistente propuso y escribió código y documentos por tareas (`specs/001-pricerange-pipeline/tasks.md`). El autor revisó las decisiones. |
-| Kiro CLI | Ejecución de las tareas de implementación, notebooks, pruebas e informes | Se ejecutó la iteración 1 siguiendo `tasks.md`, con commits locales por fase, pruebas automatizadas y notebooks ejecutados. Cada cifra de los informes sale de una ejecución. |
+| Claude Code | Ayuda conceptual, exploración, redacción de especificaciones y revisión | Se usó para explorar el problema; redactar la constitución, las especificaciones, los planes y las tareas con Spec Kit (`specs/001-*`, `specs/002-*`); revisar los resultados de la iteración 1; y ampliar el notebook de EDA (`02_eda`). |
+| Kiro CLI | Generación de código, notebooks, pruebas e informes | Implementó las tareas de `specs/001-*/tasks.md` (iteración 1) y de `specs/002-*/tasks.md` (iteración 2, con la fase 7). Hizo un commit local por fase, con pruebas y notebooks ejecutados. Cada cifra de los informes sale de una ejecución. |
 
-Los resultados numéricos provienen de código ejecutado en este repositorio; el autor es responsable de revisarlos.
+Las cifras provienen de código ejecutado en este repositorio. **El autor todavía no ha revisado en detalle** los notebooks ni los informes
+de la iteración 2.
 
 ## 7. Limitaciones y retos encontrados
 
-- No hay fecha en los datos: el split es estratificado y no temporal, así que no se puede medir degradación en el tiempo.
-- El 99% de los registros es de Austin y el 94% son casas unifamiliares. Para otras ciudades o tipos hay muy pocos casos y el modelo no
-  generaliza; sus métricas por segmento no son concluyentes.
-- El recall por rango es desigual: 0,58 en `0-250000` y 0,74 en `650000+` (test). Los extremos se acercan al centro.
-- Las diferencias entre LightGBM, XGBoost y CatBoost son del orden del ruido entre folds. El afinado de hiperparámetros usó los
-  mismos folds con que se reporta la validación, por lo que es algo optimista.
-- Las probabilidades del modelo elegido están subestimadas (ECE 0,107 en test): sirven para ordenar, no como probabilidad literal.
-- La regla de revisión por confianza no cumplió el criterio SC-004 en la primera iteración (los inmuebles no revisados acertaron
-  63,3% frente a 64,1% global). La regla vigente se rediseñó con predicciones fuera de fold (no revisados 67,7% vs 62,1%) y falta
-  confirmarla con precios reales. Ver `reports/05_evaluation.md` y `reports/decision_framework.md`.
-- Los costos del error y la capacidad de revisión (30%) son supuestos, no datos.
+- **La prueba no es limpia.** El 20% se observó en la iteración 1. Su cifra se reporta, pero las decisiones se tomaron con validación
+  cruzada y con una reserva interna (notebook 06).
+- **La regla de costo no se distingue de la de confianza en la prueba** (801 contra 804 por 1.000). Sí gana en validación cruzada (817
+  contra 865).
+- **Los costos y la capacidad son supuestos.** La regla gana en 56 de 75 escenarios de sensibilidad. Pierde si revisar es muy barato o si
+  los errores cuestan el doble sin capacidad suficiente.
+- **No hay fechas.** La partición no es temporal y la deriva del monitoreo es simulada (rotulada así), no observada.
+- **El 99% es de Austin y el 94% son casas unifamiliares.** Otros tipos de inmueble aciertan 0,48 contra 0,65, y el modelo no generaliza a
+  otros mercados.
+- **Los extremos se confunden con sus vecinos.** El recall del rango más barato es 0,50.
+- **Afinar no ayudó.** Optuna no mejoró sobre los parámetros por defecto en inmuebles reservados. El precio de los vecinos tampoco superó
+  la variación entre folds.
+- **Lo que no se probó:** los workflows en GitHub, el despliegue en AWS (nada está desplegado) y la interfaz fuera de local.
 
 ## 8. Próximos pasos
 
-- Validar con negocio los costos del error y la capacidad de revisión.
-- Capturar el precio exacto de venta en lugar de un rango: permitiría una regresión directa y mejores umbrales.
-- Reentrenar con el 100% de los datos cuando haya más fecha de corte, y validar con un split temporal.
-- Desplegar la publicación de artefactos (plantilla en `infra/`, requiere aprobación) y el monitoreo semanal.
-- Revisar la calibración (por ejemplo, isotónica) y una señal de incertidumbre mejor para decidir qué revisar.
+1. Validar con negocio los costos, la capacidad y si la matriz debe ser asimétrica.
+2. Capturar el precio exacto de venta para una regresión directa.
+3. Confirmar la regla con los primeros lotes con precio real y la muestra de auditoría.
+4. Reentrenar con el 100% de los datos y con una fecha de corte para validar en el tiempo.
+5. Desplegar con aprobación: S3, MWAA y dbt-athena (plantilla en `infra/`; diseño en `docs/architecture/`).
