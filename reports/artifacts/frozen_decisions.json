@@ -1,7 +1,7 @@
 {
-  "frozen_at": "2026-12-25T19:28:52+00:00",
-  "git_commit": "8b6a8af",
-  "variant": "xgb_ordinal|none",
+  "frozen_at": "2026-12-26T02:13:06+00:00",
+  "git_commit": "7b69b1b",
+  "variant": "catboost_ordinal|none",
   "params": "defaults",
   "features": {
     "reference_year": 2020,
@@ -31,7 +31,7 @@
   },
   "calibration": {
     "method": "temperature",
-    "temperature": 1.236296
+    "temperature": 1.149817
   },
   "review_rule": {
     "type": "expected cost of accepting > review cost, capacity cap",
@@ -47,9 +47,9 @@
     "error_cost_matrix": null
   },
   "cv": {
-    "cost_per_1000": 822.3257495884866,
-    "qwk": 0.8235859466478259,
-    "ece_calibrated": 0.01595716654809577
+    "cost_per_1000": 824.8288784996254,
+    "qwk": 0.8271591968996742,
+    "ece_calibrated": 0.02002699980440586
   },
   "test_status": "not opened"
 }

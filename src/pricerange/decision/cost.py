@@ -142,3 +142,20 @@ def sensitivity_grid(y, proba, cfg: dict | None = None) -> pd.DataFrame:
     out["mejor_alternativa"] = out[["costo_revisar_todo", "costo_no_revisar"]].min(axis=1)
     out["regla_gana"] = out.costo_regla < out.mejor_alternativa
     return out
+
+
+def value_breakdown(policies: pd.DataFrame, cfg: dict | None = None) -> pd.DataFrame:
+    """Split each policy cost into review and errors, and value it against reviewing everything.
+
+    ``policies`` is the output of :func:`compare_policies` (columns ``politica``, ``revisados``, ``costo_por_1000``).
+    All columns are per ``cfg["per"]`` properties except the yearly one, which uses ``cfg["money_example"]``.
+    """
+    cfg = cfg or load_config("business")
+    money, per = cfg["money_example"], cfg["per"]
+    review = policies["revisados"] * per * cfg["review_cost"]
+    total = policies["costo_por_1000"]
+    saving = per * cfg["review_cost"] - total
+    units = money["review_cost_cop"] / cfg["review_cost"]
+    yearly = saving * money["batch_size"] / per * money["batches_per_year"] * units / 1e6
+    return pd.DataFrame({"politica": policies["politica"], "costo de revisar": review, "costo de equivocarse": total - review,
+                         "costo total": total, "ahorro vs. revisar todo": saving, "ahorro al año (millones COP, ilustrativo)": yearly})

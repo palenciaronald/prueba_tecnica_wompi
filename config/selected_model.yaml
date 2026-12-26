@@ -1,10 +1,10 @@
-# Written by notebooks/06_optimizacion.ipynb. Empty params = the library defaults of config/model.yaml.
-variant: xgb_ordinal|none
-model: xgb_ordinal
+# Written by notebooks/06_optimizacion.ipynb. Empty params: library defaults of config/model.yaml.
+variant: catboost_ordinal|none
+model: catboost_ordinal
 text: none
 params: {}
-cv_cost_per_1000: 822.3257495884866
-cv_qwk: 0.8235859466478259
-cv_accuracy: 0.6343843843843844
-reserve_cost_per_1000: 810.5065666041276
+cv_cost_per_1000: 824.8288784996254
+cv_qwk: 0.8271591968996742
+cv_accuracy: 0.6378878878878879
+reserve_cost_per_1000: 836.7729831144464
 data_fingerprint: 162b1844bda4

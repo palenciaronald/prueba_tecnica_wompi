@@ -1,42 +1,42 @@
 {
-  "opened_at": "2026-12-25T19:29:01+00:00",
-  "frozen_decisions_hash": "54419d124e40b14f",
-  "variant": "xgb_ordinal|none",
+  "opened_at": "2026-12-26T02:13:49+00:00",
+  "frozen_decisions_hash": "538a055bd1e5ac05",
+  "variant": "catboost_ordinal|none",
   "n_test": 999,
   "test_status": "not clean: these rows were observed in iteration 1; nothing was selected with them",
   "test_metrics": {
-    "accuracy": 0.6446446446446447,
-    "within1": 0.960960960960961,
-    "mean_rank_error": 0.40540540540540543,
-    "qwk": 0.8361118706119517,
-    "macro_f1": 0.6447990085823607,
-    "rps": 0.07236017706533253,
-    "log_loss": 0.908033776473108,
-    "ece": 0.027834364882866152,
-    "recall_0": 0.5,
-    "recall_1": 0.6652542372881356,
-    "recall_2": 0.5782608695652174,
-    "recall_3": 0.6387665198237885,
-    "recall_4": 0.8076923076923077
+    "accuracy": 0.6436436436436437,
+    "within1": 0.964964964964965,
+    "mean_rank_error": 0.4044044044044044,
+    "qwk": 0.8338637988723818,
+    "macro_f1": 0.6429749323520384,
+    "rps": 0.0719158882421042,
+    "log_loss": 0.9141793076280721,
+    "ece": 0.027503805326973895,
+    "recall_0": 0.4838709677419355,
+    "recall_1": 0.6822033898305084,
+    "recall_2": 0.591304347826087,
+    "recall_3": 0.6255506607929515,
+    "recall_4": 0.7912087912087912
   },
-  "test_cost_per_1000": 800.8008008008009,
+  "test_cost_per_1000": 758.7587587587587,
   "test_reviewed_share": 0.3003003003003003,
   "cv_metrics": {
-    "accuracy": 0.6343843843843844,
-    "within1": 0.9513263263263263,
-    "mean_rank_error": 0.4241741741741742,
-    "qwk": 0.8235859466478259,
-    "macro_f1": 0.6386579664563464,
-    "rps": 0.0764786900736796,
-    "log_loss": 0.9303097891507982,
-    "ece": 0.013978270155174648,
-    "recall_0": 0.5060120240480962,
-    "recall_1": 0.648964418481147,
-    "recall_2": 0.5551930396954867,
-    "recall_3": 0.6496149614961496,
-    "recall_4": 0.7847317744154058
+    "accuracy": 0.6378878878878879,
+    "within1": 0.9530780780780781,
+    "mean_rank_error": 0.418043043043043,
+    "qwk": 0.8271591968996742,
+    "macro_f1": 0.6414326844541116,
+    "rps": 0.07612989335816865,
+    "log_loss": 0.9230984726192142,
+    "ece": 0.019578561323617485,
+    "recall_0": 0.49799599198396793,
+    "recall_1": 0.6447158789166224,
+    "recall_2": 0.5725938009787929,
+    "recall_3": 0.6567656765676567,
+    "recall_4": 0.7840440165061898
   },
-  "cv_cost_per_1000": 822.3257495884866,
+  "cv_cost_per_1000": 824.8288784996254,
   "policies_dev_oof": [
     {
       "politica": "revisar todo",
@@ -49,26 +49,26 @@
     {
       "politica": "no revisar nada",
       "revisados": 0.0,
-      "costo_por_1000": 1023.273,
-      "ic_bajo": 981.732,
-      "ic_alto": 1062.062,
-      "acierto_no_revisados": 0.634
+      "costo_por_1000": 1005.756,
+      "ic_bajo": 963.945,
+      "ic_alto": 1045.295,
+      "acierto_no_revisados": 0.638
     },
     {
       "politica": "regla iteraci\u00f3n 1 (menor confianza)",
-      "revisados": 0.226,
-      "costo_por_1000": 864.615,
-      "ic_bajo": 831.944,
-      "ic_alto": 895.148,
-      "acierto_no_revisados": 0.69
+      "revisados": 0.236,
+      "costo_por_1000": 854.98,
+      "ic_bajo": 823.696,
+      "ic_alto": 887.14,
+      "acierto_no_revisados": 0.693
     },
     {
       "politica": "regla de costo esperado",
       "revisados": 0.3,
-      "costo_por_1000": 816.567,
-      "ic_bajo": 788.911,
-      "ic_alto": 843.725,
-      "acierto_no_revisados": 0.702
+      "costo_por_1000": 829.58,
+      "ic_bajo": 801.17,
+      "ic_alto": 856.61,
+      "acierto_no_revisados": 0.701
     }
   ],
   "policies_test": [
@@ -83,104 +83,104 @@
     {
       "politica": "no revisar nada",
       "revisados": 0.0,
-      "costo_por_1000": 944.945,
-      "ic_bajo": 838.789,
-      "ic_alto": 1053.103,
-      "acierto_no_revisados": 0.645
+      "costo_por_1000": 922.923,
+      "ic_bajo": 814.765,
+      "ic_alto": 1021.021,
+      "acierto_no_revisados": 0.644
     },
     {
       "politica": "regla iteraci\u00f3n 1 (menor confianza)",
-      "revisados": 0.237,
-      "costo_por_1000": 803.804,
-      "ic_bajo": 717.668,
-      "ic_alto": 882.908,
-      "acierto_no_revisados": 0.699
+      "revisados": 0.25,
+      "costo_por_1000": 774.775,
+      "ic_bajo": 698.649,
+      "ic_alto": 848.874,
+      "acierto_no_revisados": 0.702
     },
     {
       "politica": "regla de costo esperado",
       "revisados": 0.3,
-      "costo_por_1000": 800.801,
-      "ic_bajo": 725.701,
-      "ic_alto": 872.898,
+      "costo_por_1000": 758.759,
+      "ic_bajo": 689.665,
+      "ic_alto": 826.852,
       "acierto_no_revisados": 0.715
     }
   ],
-  "sensitivity_rule_wins_share": 0.7466666666666667,
-  "ece_dev_oof_raw": 0.04113814909805075,
-  "ece_dev_oof_calibrated": 0.01595716654809577,
+  "sensitivity_rule_wins_share": 0.4666666666666667,
+  "ece_dev_oof_raw": 0.023312422873563794,
+  "ece_dev_oof_calibrated": 0.02002699980440586,
   "test_ci_95": {
     "QWK": {
-      "estimado": 0.8361,
-      "IC 95% inf.": 0.8099,
-      "IC 95% sup.": 0.861
+      "estimado": 0.8339,
+      "IC 95% inf.": 0.8067,
+      "IC 95% sup.": 0.8606
     },
     "acierto": {
-      "estimado": 0.6446,
-      "IC 95% inf.": 0.6166,
-      "IC 95% sup.": 0.6757
+      "estimado": 0.6436,
+      "IC 95% inf.": 0.6146,
+      "IC 95% sup.": 0.6747
     }
   },
-  "temperature": 1.23629597187244,
+  "temperature": 1.1498174469026736,
   "capacity_curve": [
     {
       "capacidad": 0.0,
       "revisados": 0.0,
-      "costo_por_1000": 1023.2733,
-      "acierto_no_revisados": 0.6344
+      "costo_por_1000": 1005.7558,
+      "acierto_no_revisados": 0.6379
     },
     {
       "capacidad": 0.05,
       "revisados": 0.0501,
-      "costo_por_1000": 953.954,
-      "acierto_no_revisados": 0.6495
+      "costo_por_1000": 941.9419,
+      "acierto_no_revisados": 0.6515
     },
     {
       "capacidad": 0.1,
       "revisados": 0.1001,
-      "costo_por_1000": 918.9189,
-      "acierto_no_revisados": 0.6585
+      "costo_por_1000": 910.4104,
+      "acierto_no_revisados": 0.6628
     },
     {
       "capacidad": 0.15,
       "revisados": 0.15,
-      "costo_por_1000": 888.013,
-      "acierto_no_revisados": 0.6697
+      "costo_por_1000": 878.2533,
+      "acierto_no_revisados": 0.6728
     },
     {
       "capacidad": 0.2,
       "revisados": 0.2001,
-      "costo_por_1000": 852.4775,
-      "acierto_no_revisados": 0.6832
+      "costo_por_1000": 854.4795,
+      "acierto_no_revisados": 0.6815
     },
     {
       "capacidad": 0.3,
       "revisados": 0.3001,
-      "costo_por_1000": 816.5666,
-      "acierto_no_revisados": 0.7018
+      "costo_por_1000": 829.5796,
+      "acierto_no_revisados": 0.7011
     },
     {
       "capacidad": 0.4,
       "revisados": 0.4,
-      "costo_por_1000": 812.6877,
-      "acierto_no_revisados": 0.7212
+      "costo_por_1000": 805.4304,
+      "acierto_no_revisados": 0.7272
     },
     {
       "capacidad": 0.5,
       "revisados": 0.5,
-      "costo_por_1000": 811.3113,
-      "acierto_no_revisados": 0.7457
+      "costo_por_1000": 794.044,
+      "acierto_no_revisados": 0.7533
     },
     {
       "capacidad": 0.7,
-      "revisados": 0.5882,
-      "costo_por_1000": 824.4494,
-      "acierto_no_revisados": 0.766
+      "revisados": 0.5732,
+      "costo_por_1000": 804.4294,
+      "acierto_no_revisados": 0.7748
     },
     {
       "capacidad": 1.0,
-      "revisados": 0.5882,
-      "costo_por_1000": 824.4494,
-      "acierto_no_revisados": 0.766
+      "revisados": 0.5732,
+      "costo_por_1000": 804.4294,
+      "acierto_no_revisados": 0.7748
     }
   ]
 }

@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Versión | 0.1.0-20261225 (registro: versión 1, alias `champion`) |
-| Fecha de entrenamiento | 2026-12-25 · commit `8b6a8af` · semilla 42 |
-| Modelo | `xgb_ordinal` sin texto: clasificación ordinal (Frank y Hall) con árboles de boosting, parámetros por defecto de la librería |
-| Calibración | Temperatura 1.236, aprendida con predicciones fuera de fold |
+| Versión | 0.1.0-20261226 (registro: versión 1, alias `champion`) |
+| Fecha de entrenamiento | 2026-12-26 · commit `7b69b1b` (con cambios sin confirmar) · semilla 42 |
+| Modelo | `catboost_ordinal` sin texto: clasificación ordinal (Frank y Hall) con árboles de boosting, parámetros por defecto de la librería |
+| Calibración | Temperatura 1.150, aprendida con predicciones fuera de fold |
 | Variables | 50 (grupos base, ratios, geo, categories, signals); `uid` no es predictor |
 
 ## Para qué sirve
@@ -18,12 +18,12 @@ de revisión del 30% del lote. **No fija el precio**: apoya al analista.
 ## Desempeño
 | Métrica | Validación cruzada (5 folds) | Prueba (10%, no limpia) |
 |---|---|---|
-| Kappa cuadrático | 0.824 | 0.836 (IC 95% 0.810 a 0.861) |
-| Acierto | 0.634 | 0.645 |
-| Acierto a ±1 rango | 0.951 | 0.961 |
-| Error medio en rangos | 0.424 | 0.405 |
-| ECE (calibración) | 0.014 | 0.028 |
-| Costo por 1.000 inmuebles | 822 | 801 |
+| Kappa cuadrático | 0.827 | 0.834 (IC 95% 0.807 a 0.861) |
+| Acierto | 0.638 | 0.644 |
+| Acierto a ±1 rango | 0.953 | 0.965 |
+| Error medio en rangos | 0.418 | 0.404 |
+| ECE (calibración) | 0.020 | 0.028 |
+| Costo por 1.000 inmuebles | 825 | 759 |
 
 Revisar todo cuesta 1000 por 1.000. La prueba **no es limpia**: esas filas ya se observaron en la iteración 1; no se usó para elegir nada.
 

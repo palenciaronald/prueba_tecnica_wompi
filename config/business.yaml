@@ -13,6 +13,11 @@ audit_rate: 0.05              # share of the NOT reviewed properties sent to rev
 audit_seed: 42
 per: 1000                     # costs are reported per this many properties
 bootstrap: {n_resamples: 1000, seed: 42, level: 0.95}
+# Illustration ONLY, to express the relative units as money. The review cost is invented: replace it with the real one.
+money_example:
+  review_cost_cop: 20000      # ASSUMPTION: pesos that one detailed review costs (1 relative unit)
+  batch_size: 1000            # ASSUMPTION: properties per weekly batch
+  batches_per_year: 52
 sensitivity:
   review_cost: [0.5, 1.0, 1.5, 2.0, 3.0]
   review_capacity: [0.1, 0.2, 0.3, 0.5, 1.0]
