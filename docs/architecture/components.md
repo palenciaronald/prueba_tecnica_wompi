@@ -12,7 +12,7 @@ flowchart LR
   feat["features/<br/>FeatureBuilder (geo, ratios, señales, texto)"]
   model["modeling/<br/>registry, ordinal, calibration, tournament, tuning, selection, train"]
   ev["evaluation/<br/>metrics, final"]
-  dec["decision/<br/>cost (costo esperado y regla), audit, policy (iteración 1)"]
+  dec["decision/<br/>cost (costo esperado y regla), audit, policy (menor confianza)"]
   mon["monitoring/<br/>drift (PSI, CSI), joins, run, simulation"]
   lake["lake.py<br/>particiones raw, predictions, actuals"]
   tools["pipeline_tools.py<br/>comandos que llama el DAG"]

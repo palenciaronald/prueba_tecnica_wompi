@@ -2,7 +2,7 @@
   "reference_qwk_std_folds": 0.005064943900115812,
   "groups": [
     {
-      "configuracion": "referencia (iteración 1)",
+      "configuracion": "referencia (todas las variables)",
       "variables": 53,
       "qwk": 0.82082,
       "qwk_std_folds": 0.00506,
@@ -92,7 +92,7 @@
   ],
   "doubtful": [
     {
-      "configuracion": "referencia (iteración 1)",
+      "configuracion": "referencia (todas las variables)",
       "variables": 53,
       "qwk": 0.82082,
       "qwk_std_folds": 0.00506,
@@ -215,7 +215,7 @@
   ],
   "proposal": [
     {
-      "configuracion": "referencia (iteración 1)",
+      "configuracion": "referencia (todas las variables)",
       "variables": 53,
       "qwk": 0.82082,
       "qwk_std_folds": 0.00506,

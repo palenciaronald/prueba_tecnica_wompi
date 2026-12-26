@@ -2,7 +2,7 @@
   "model_name": "pricerange",
   "alias": "champion",
   "registry_version": 1,
-  "mlflow_run_id": "089d7919a43c49d18b83ac57978d7988",
+  "mlflow_run_id": "77847b4cf2b3477c90037a92bd91a54b",
   "model_version": "0.1.0-20261226",
   "variant": "catboost_ordinal|none",
   "params": {
@@ -11,8 +11,8 @@
     "thread_count": 4,
     "verbose": 0
   },
-  "git_commit_at_training": "7a4f41b",
-  "git_commit_at_registry": "7a4f41b",
+  "git_commit_at_training": "b91f80f",
+  "git_commit_at_registry": "b91f80f",
   "data_fingerprint": "162b1844bda4",
   "cv": {
     "qwk": 0.8271591968996742,
@@ -23,8 +23,8 @@
     "qwk": 0.8338637988723818,
     "accuracy": 0.6436436436436437,
     "cost_per_1000": 758.7587587587587,
-    "status": "not clean: these rows were observed in iteration 1; nothing was selected with them"
+    "status": "not clean: these rows were seen in an early exploration; nothing was selected with them"
   },
-  "frozen_decisions_hash": "135695f8efaac707",
-  "registered_at": "2026-12-26T02:18:53+00:00"
+  "frozen_decisions_hash": "0df64e7d0fc17a7e",
+  "registered_at": "2026-12-26T02:31:57+00:00"
 }

@@ -97,7 +97,7 @@ def compare_policies(y, proba, extra: dict[str, np.ndarray] | None = None, cfg: 
     policies = {
         "revisar todo": np.ones(len(y), dtype=bool),
         "no revisar nada": np.zeros(len(y), dtype=bool),
-        "regla iteración 1 (menor confianza)": review_flags(pred, proba.max(axis=1), load_config("decision")),
+        "regla de menor confianza": review_flags(pred, proba.max(axis=1), load_config("decision")),
         "regla de costo esperado": review_flags_cost(proba, cfg),
     }
     policies.update(extra or {})

@@ -38,7 +38,7 @@ inmuebles, cerca de $177 millones al año.
 La cifra de 825 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 830 aplica el mismo tope una sola
 vez sobre todo el 80% de desarrollo (es la de las políticas).
 
-Las filas de prueba ya se vieron en la iteración 1. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
+Las filas de prueba ya se habían visto en una exploración inicial. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
 nada. Más detalle en `reports/technical_report.md`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
 
 ### Cómo revisar esto en 5 minutos
@@ -166,15 +166,15 @@ Colocar el archivo en **`data/raw/challenge_train.csv`**. No está en el reposit
 
 | Herramienta | Tipo de uso | Flujo de trabajo |
 |---|---|---|
-| Claude Code | Ayuda conceptual, exploración, redacción de especificaciones y revisión | Se usó para explorar el problema; redactar la constitución, las especificaciones, los planes y las tareas con Spec Kit (`specs/001-*`, `specs/002-*`); revisar los resultados de la iteración 1; y ampliar el notebook de EDA (`02_eda`). |
-| Kiro CLI | Generación de código, notebooks, pruebas e informes | Implementó las tareas de `specs/001-*/tasks.md` (iteración 1) y de `specs/002-*/tasks.md` (iteración 2, con la fase 7). Hizo un commit local por fase, con pruebas y notebooks ejecutados. Cada cifra de los informes sale de una ejecución. |
+| Claude Code | Ayuda conceptual, exploración, redacción de especificaciones y revisión | Se usó para explorar el problema; redactar la constitución, las especificaciones, los planes y las tareas con Spec Kit (`specs/001-*`, `specs/002-*`); revisar los resultados; y ampliar el notebook de EDA (`02_eda`). |
+| Kiro CLI | Generación de código, notebooks, pruebas e informes | Implementó las tareas de `specs/001-*/tasks.md` y de `specs/002-*/tasks.md`. Hizo un commit local por fase, con pruebas y notebooks ejecutados. Cada cifra de los informes sale de una ejecución. |
 
 Las cifras provienen de código ejecutado en este repositorio. **El autor todavía no ha revisado en detalle** los notebooks ni los informes
-de la iteración 2.
+más recientes.
 
 ## 7. Limitaciones y retos encontrados
 
-- **La prueba no es limpia.** El 20% se observó en la iteración 1. Su cifra se reporta, pero las decisiones se tomaron con validación
+- **La prueba no es limpia.** Esas filas se observaron en una exploración inicial. Su cifra se reporta, pero las decisiones se tomaron con validación
   cruzada y con una reserva interna (notebook 06).
 - **La regla de costo no se distingue de la de confianza.** En validación gana por poco (830 contra 855 por 1.000) y en la prueba también
   (759 contra 775), con intervalos que se solapan.

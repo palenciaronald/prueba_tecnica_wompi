@@ -1,9 +1,9 @@
 {
-  "opened_at": "2026-12-26T02:18:49+00:00",
-  "frozen_decisions_hash": "135695f8efaac707",
+  "opened_at": "2026-12-26T02:31:52+00:00",
+  "frozen_decisions_hash": "0df64e7d0fc17a7e",
   "variant": "catboost_ordinal|none",
   "n_test": 999,
-  "test_status": "not clean: these rows were observed in iteration 1; nothing was selected with them",
+  "test_status": "not clean: these rows were seen in an early exploration; nothing was selected with them",
   "test_metrics": {
     "accuracy": 0.6436436436436437,
     "within1": 0.964964964964965,
@@ -55,7 +55,7 @@
       "acierto_no_revisados": 0.638
     },
     {
-      "politica": "regla iteraci\u00f3n 1 (menor confianza)",
+      "politica": "regla de menor confianza",
       "revisados": 0.236,
       "costo_por_1000": 854.98,
       "ic_bajo": 823.696,
@@ -89,7 +89,7 @@
       "acierto_no_revisados": 0.644
     },
     {
-      "politica": "regla iteraci\u00f3n 1 (menor confianza)",
+      "politica": "regla de menor confianza",
       "revisados": 0.25,
       "costo_por_1000": 774.775,
       "ic_bajo": 698.649,

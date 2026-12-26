@@ -1,6 +1,6 @@
 # Informe técnico: estimación del rango de precio y decisión de revisión
 
-Iteración 2. Cada cifra sale de un notebook ejecutado (`notebooks/00_resumen.ipynb` las reúne) o de `reports/artifacts/`.
+Cada cifra sale de un notebook ejecutado (`notebooks/00_resumen.ipynb` las reúne) o de `reports/artifacts/`.
 Los costos son **supuestos** en unidades relativas (1 = una revisión detallada) y deben validarse con negocio.
 
 ## Resumen ejecutivo
@@ -15,10 +15,10 @@ supera el de revisarlo, hasta el 30% del lote.
   a 310). No revisar nada cuesta 1.006.
 - **Qué tan bien estima.** Kappa cuadrático 0,827 en validación y 0,834 en la prueba (0,807 a 0,861). Acierta el rango exacto en el 64% de
   los casos y a un rango o menos en el 96%. Los inmuebles que no se revisan aciertan 71,5% en la prueba.
-- **Qué cambió frente a la iteración 1.** El modelo se elige por costo de negocio. Gana CatBoost ordinal, que además tiene el mejor kappa y
-  AUC. El modelo anterior (LightGBM de regresión redondeada) casi iguala su kappa pero cuesta 83 más por cada 1.000.
-- **Qué no está probado.** La regla de costo apenas supera a la regla de confianza de la iteración 1 (759 contra 775 en la prueba, con
-  intervalos que se solapan). Y la prueba **no es limpia**: esas filas ya se vieron en la iteración 1.
+- **Cómo se elige el modelo.** Se elige por costo de negocio. Gana CatBoost ordinal, que además tiene el mejor kappa y
+  AUC. Un LightGBM de regresión redondeada) casi iguala su kappa pero cuesta 83 más por cada 1.000.
+- **Qué no está probado.** La regla de costo apenas supera a la regla de menor confianza (759 contra 775 en la prueba, con
+  intervalos que se solapan). Y la prueba **no es limpia**: esas filas ya se habían visto en una exploración inicial.
 - **Qué debe decidir negocio.** El costo real de una revisión frente al de un error, y la capacidad de revisión. La regla solo aporta en una
   franja: con revisión muy barata conviene revisar todo y con revisión cara conviene no revisar.
 - **Recomendación principal:** capturar el precio exacto de venta, no solo el rango. Permitiría una regresión directa y umbrales a medida.
@@ -29,7 +29,7 @@ el mismo tope una sola vez sobre todo el 80% de desarrollo (es la de las políti
 ## 1. Datos y partición
 
 9.990 inmuebles y 14 predictoras crudas. El 99% es de Austin y el 94% son casas unifamiliares. No hay fechas, así que la partición es
-estratificada y no temporal: **80% de desarrollo** (el mismo de la iteración 1, con 5 folds), **10% de prueba** (se abre una vez) y
+estratificada y no temporal: **80% de desarrollo** (con 5 folds), **10% de prueba** (se abre una vez) y
 **10% de producción simulada** (solo para el DAG, el monitoreo y la inferencia). Los montos de precio del anuncio se enmascaran (5,8% de
 las descripciones cambia) y los valores imposibles se rechazan con el nombre de la columna. `uid` no es predictor. Ver los notebooks 02 y 03.
 
@@ -49,7 +49,7 @@ La variación del kappa entre folds en este experimento es 0,0051.
 
 ## 3. Torneo y selección
 
-Dieciocho variantes con los parámetros por defecto de cada librería y los mismos 5 folds (notebook 05). Regla (FR-106): el menor costo
+Dieciocho variantes con los parámetros por defecto de cada librería y los mismos 5 folds (notebook 05). Regla: el menor costo
 entre las de kappa al menos igual al mejor menos 0,01.
 
 ![Costo del torneo](figures/tournament_cost.png)
@@ -61,7 +61,7 @@ entre las de kappa al menos igual al mejor menos 0,01.
 | LightGBM ordinal | 846 ± 31 | 0,822 | 0,626 | 0,030 |
 | CatBoost multinomial | 853 ± 39 | 0,819 | 0,624 | 0,019 |
 | XGBoost ordinal | 881 ± 48 | 0,814 | 0,620 | 0,055 |
-| LightGBM regresión redondeada (iteración 1) | 908 ± 23 | 0,826 | 0,618 | 0,076 |
+| LightGBM regresión redondeada | 908 ± 23 | 0,826 | 0,618 | 0,076 |
 | Logística ordinal con texto | 939 ± 17 | 0,800 | 0,584 | 0,019 |
 | Vecinos por ubicación (referencia) | 1.117 ± 35 | 0,712 | 0,532 | 0,063 |
 | Clase más frecuente (referencia) | 3.073 ± 44 | 0,000 | 0,236 | 0,000 |
@@ -109,7 +109,7 @@ La prueba se volvió a abrir al corregir los parámetros del torneo; la cifra qu
 |---|---|---|
 | Revisar todo | 1.000 | 1.000 |
 | No revisar nada | 1.006 (964 a 1.045) | 923 (815 a 1.021) |
-| Regla de la iteración 1 (menor confianza) | 855 (824 a 887) | 775 (699 a 849) |
+| Regla de menor confianza | 855 (824 a 887) | 775 (699 a 849) |
 | **Regla de costo esperado** | **830 (801 a 857)** | **759 (690 a 827)** |
 
 ### Cuánto cuesta equivocarse, cuánto revisar y cuánto se ahorra

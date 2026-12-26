@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Versión | 0.1.0-20261226 (registro: versión 1, alias `champion`) |
-| Fecha de entrenamiento | 2026-12-26 · commit `7a4f41b` · semilla 42 |
+| Fecha de entrenamiento | 2026-12-26 · commit `b91f80f` (con cambios sin confirmar) · semilla 42 |
 | Modelo | `catboost_ordinal` sin texto: clasificación ordinal (Frank y Hall) con árboles de boosting, parámetros por defecto de la librería |
 | Calibración | Temperatura 1.150, aprendida con predicciones fuera de fold |
 | Variables | 50 (grupos base, ratios, geo, categories, signals); `uid` no es predictor |
@@ -25,7 +25,7 @@ de revisión del 30% del lote. **No fija el precio**: apoya al analista.
 | ECE (calibración) | 0.020 | 0.028 |
 | Costo por 1.000 inmuebles | 825 | 759 |
 
-Revisar todo cuesta 1000 por 1.000. La prueba **no es limpia**: esas filas ya se observaron en la iteración 1; no se usó para elegir nada.
+Revisar todo cuesta 1000 por 1.000. La prueba **no es limpia**: esas filas ya se habían observado en una exploración inicial; no se usó para elegir nada.
 
 ## Costos supuestos (no son datos)
 Revisar un inmueble: 1.0. Aceptar una estimación equivocada por 1 rango: 2.0; por 2 o más: 8.0. Se asume que la revisión

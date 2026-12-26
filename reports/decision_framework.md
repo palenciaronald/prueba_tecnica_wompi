@@ -1,6 +1,6 @@
 # Marco de decisión: qué inmuebles revisar
 
-Versión de la iteración 2. Reemplaza la regla de la iteración 1 (menor confianza), que queda como referencia de comparación.
+La regla de menor confianza se usa como referencia de comparación.
 Cifras de `notebooks/07_validacion_interpretacion.ipynb` y `reports/artifacts/test_results.json`.
 
 ## La decisión
@@ -37,11 +37,11 @@ Costo por 1.000 inmuebles (menor es mejor), con intervalo del 95% por remuestreo
 |---|---|---|
 | Revisar todo | 1.000 | 1.000 |
 | No revisar nada | 1.006 (964 a 1.045) | 923 (815 a 1.021) |
-| Regla de la iteración 1 (menor confianza) | 855 (824 a 887) | 775 (699 a 849) |
+| Regla de menor confianza | 855 (824 a 887) | 775 (699 a 849) |
 | **Regla de costo esperado** | **830 (801 a 857)** | **759 (690 a 827)** |
 
-- La regla cuesta menos que revisar todo y que no revisar nada, en desarrollo y en la prueba (SC-101 cumplido).
-- Frente a la regla de la iteración 1 gana por poco (25 por 1.000 en desarrollo y 16 en la prueba), con intervalos que se solapan.
+- La regla cuesta menos que revisar todo y que no revisar nada, en desarrollo y en la prueba (criterio de éxito cumplido).
+- Frente a la regla de menor confianza gana por poco (25 por 1.000 en desarrollo y 16 en la prueba), con intervalos que se solapan.
 - Los inmuebles no revisados se aciertan en 70,1% (desarrollo) y 71,5% (prueba), contra 63,8% y 64,4% de acierto global.
 
 ![Costo por política](figures/policy_costs.png)

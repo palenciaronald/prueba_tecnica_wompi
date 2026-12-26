@@ -80,4 +80,4 @@ pricerange-optimizacion,ensayo 02,catboost_ordinal|none,2,833.1022,0.82592,0.013
 pricerange-optimizacion,ensayo 01,catboost_ordinal|none,1,876.58614,0.81506,0.02198,7b69b1b,162b1844bda4
 pricerange-optimizacion,ensayo 00,catboost_ordinal|none,0,847.18083,0.81777,0.02253,7b69b1b,162b1844bda4
 pricerange-optimizacion,optuna|catboost_ordinal|none,catboost_ordinal|none,,,,,,162b1844bda4
-pricerange-registro,modelo final 0.1.0-20261226,catboost_ordinal|none,,,,,7a4f41b,162b1844bda4
+pricerange-registro,modelo final 0.1.0-20261226,catboost_ordinal|none,,,,,b91f80f,162b1844bda4

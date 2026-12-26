@@ -13,7 +13,7 @@ figure: figures/policy_costs.png
 figure: figures/tournament_cost.png
 - 18 modelos, mismos datos, parámetros por defecto.
 - Gana CatBoost ordinal: 825 por 1.000; también el mejor en kappa.
-- El modelo anterior costaba 908 con casi el mismo kappa.
+- Un LightGBM de regresión costaba 908 con casi el mismo kappa.
 - Afinar parámetros no mejoró en datos que la búsqueda no vio.
 
 ---
@@ -22,7 +22,7 @@ figure: figures/confusion_matrix.png
 - Prueba: 64% exacto, 32% a un rango, 4% a dos o más.
 - 7 de cada 10 errores grandes caen en la revisión.
 - Lo que no se revisa acierta 72%.
-- Prueba ya vista en la iteración 1: cifra de referencia, no limpia.
+- Prueba vista antes de cerrar el modelo: cifra de referencia.
 
 ---
 ## Cuánto revisar depende de lo que cueste revisar
