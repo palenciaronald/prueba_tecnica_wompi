@@ -39,7 +39,7 @@ La cifra de 825 aplica el tope del 30% dentro de cada fold y promedia los 5 (es 
 vez sobre todo el 80% de desarrollo (es la de las políticas).
 
 Las filas de prueba ya se habían visto en una exploración inicial. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
-nada. Más detalle en `reports/technical_report.md`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
+nada. Más detalle en `reports/technical_report.pdf`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
 
 ### Cómo revisar esto en 5 minutos
 
@@ -60,7 +60,7 @@ Luego, en este orden:
 
 1. `notebooks/00_resumen.ipynb`: experimentación, evaluación y selección del modelo y de sus hiperparámetros en un solo notebook, con
    enlaces a los demás.
-2. `reports/technical_report.md`: resultados, costo para el negocio y tabla de acciones.
+2. `reports/technical_report.pdf` (fuente en `technical_report.tex`; se compila con `cd reports && tectonic technical_report.tex`): informe completo, con resultados, costo para el negocio y tabla de acciones.
 3. `docs/architecture/system_batch.pdf`: el sistema batch en una página.
 4. `reports/monitoring_simulation.md`: qué alerta suena ante una falla simulada y qué se hace.
 

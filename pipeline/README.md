@@ -16,7 +16,15 @@ uv pip install --python pipeline/.airflow-venv/bin/python "apache-airflow==3.0.6
 AIRFLOW_HOME=pipeline/airflow/home pipeline/.airflow-venv/bin/airflow db migrate
 ```
 
-## Correr
+## Verlo en el navegador
+
+```bash
+pipeline/ui.sh        # http://127.0.0.1:8080, sin usuario ni contraseña (solo escucha en este equipo); Ctrl+C para detener
+```
+
+En la interfaz: **Dags** → `score_weekly` → **Trigger**, elegir la semana (1 a 4) y abrir la corrida para ver cada tarea y sus logs.
+
+## Correr por consola
 
 ```bash
 pipeline/run_dag.sh score_weekly 2026-01-05 --conf '{"week": 1}'
