@@ -33,6 +33,8 @@ def _cmd_predict(args) -> int:
         raise SchemaError(f"The input file is empty (no header): {args.input}") from exc
     except pd.errors.ParserError as exc:
         raise SchemaError(f"The input file is not a valid CSV: {args.input} ({exc})") from exc
+    if df.empty:
+        raise SchemaError(f"The input file has a header but no rows: {args.input}")
     if args.ingest_date:  # the staging table holds every batch: score only the one of this ingest date
         df = df[df["ingest_date"].astype(str) == args.ingest_date].drop(
             columns=["ingest_date", "source_file", "is_simulated"], errors="ignore"

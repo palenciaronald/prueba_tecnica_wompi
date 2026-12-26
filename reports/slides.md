@@ -5,7 +5,7 @@
 figure: figures/policy_costs.png
 - Cada semana: ¿qué inmuebles se revisan en detalle y cuáles se gestionan con la estimación?
 - Se revisa cuando aceptar la estimación costaría más que revisar.
-- Prueba: 801 por cada 1.000 inmuebles, contra 1.000 de revisar todo.
+- Por 1.000 inmuebles: 817 en validación (gráfica) y 801 en prueba; revisar todo cuesta 1.000.
 - Costos supuestos (revisar = 1; fallar 1 rango = 2; fallar 2 o más = 8): validar con negocio.
 
 ---

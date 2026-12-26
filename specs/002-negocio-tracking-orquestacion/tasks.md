@@ -59,7 +59,7 @@ Antes de cada notebook, lee su equivalente en `docs/enunciado/referencia_lab/not
 - [X] T025 Máximo 5 láminas, una idea y una figura cada una; revisar el PDF como imagen.
 - [X] T026 README: métrica, tracking, DAG, notebooks y declaración de IA exacta (Claude Code: exploración,
   specs, revisión y EDA ampliado; Kiro: implementación). No afirmar revisión del autor.
-- [ ] T027 Clon limpio, análisis de consistencia y `reports/iteration_2.md`.
+- [x] T027 Clon limpio, análisis de consistencia y `reports/iteration_2.md`.
 
 ## Fase 7: cierre de brechas (pedidas por el autor)
 - [X] T028 `notebooks/00_resumen.ipynb`: reúne en UN notebook la experimentación, la evaluación y la selección del modelo y de

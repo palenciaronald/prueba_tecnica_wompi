@@ -22,6 +22,8 @@ supera el de revisarlo, hasta el 30% del lote.
   mitad de lo supuesto, revisar todo pasa a ser lo más barato. Si los errores cuestan el doble, hace falta revisar más de la mitad del lote.
 - **Recomendación principal:** capturar el precio exacto de venta, no solo el rango. Permitiría una regresión directa y umbrales a medida.
 
+Sobre las cifras de validación: la cifra de 822 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 817 aplica el mismo tope una sola vez sobre todo el 80% de desarrollo (es la de las políticas).
+
 ## 1. Datos y partición
 
 9.990 inmuebles y 14 predictoras crudas. El 99% es de Austin y el 94% son casas unifamiliares. No hay fechas, así que la partición es

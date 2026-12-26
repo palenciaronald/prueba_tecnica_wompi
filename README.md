@@ -24,6 +24,8 @@ cuesta 1, fallar por un rango 2 y fallar por dos o más 8. El kappa cuadrático 
 | Acierto ±1 rango | 95,1% | 96,1% |
 | ECE (calibración) | 0,014 | 0,028 |
 
+La cifra de 822 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 817 aplica el mismo tope una sola vez sobre todo el 80% de desarrollo (es la de las políticas).
+
 Las filas de prueba ya se vieron en la iteración 1. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
 nada. Más detalle en `reports/technical_report.md`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
 

@@ -113,6 +113,17 @@ def test_has_spa_must_be_boolean():
     validate_frame(df)
 
 
+def test_header_only_csv_is_named(synthetic_no_target, tmp_path, capsys):
+    from pricerange.cli import main
+
+    source = tmp_path / "header_only.csv"
+    synthetic_no_target.head(0).to_csv(source, index=False)
+    out = tmp_path / "out.csv"
+    assert main(["predict", "--input", str(source), "--output", str(out)]) == 2
+    assert "no rows" in capsys.readouterr().err
+    assert not out.exists()
+
+
 def test_empty_and_header_less_csv(tmp_path, capsys):
     from pricerange.cli import main
 
