@@ -48,7 +48,7 @@ esos paquetes.
 
 ```bash
 uv sync                                                                     # 1. entorno (~1 min)
-uv run python -m pricerange.cli train --data data/raw/challenge_train.csv   # 2. entrena (~30 s) y deja models/
+uv run python -m pricerange.cli train --data data/raw/challenge_train.csv   # 2. entrena (~45 s) y deja models/
 uv run python -c "import pandas as pd; pd.read_csv('data/raw/challenge_train.csv').drop(columns='priceRange').tail(100).to_csv('/tmp/lote.csv', index=False)"
 uv run python -m pricerange.cli predict --input /tmp/lote.csv --output /tmp/pred.csv   # 3. predice
 uv run pytest -q                                                            # 4. pruebas
