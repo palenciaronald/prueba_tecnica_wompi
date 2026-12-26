@@ -1,7 +1,7 @@
 # C4 nivel 2: contenedores
 
 Borde continuo: existe en el repositorio y corre en local. Borde punteado: solo diseñado en AWS. **No hay nada desplegado en AWS.**
-El mapa de una página está en `system_batch.pdf`.
+El mapa de una página está en `aws_produccion.pdf` (fuente: `aws_produccion.drawio`).
 
 ```mermaid
 flowchart TB

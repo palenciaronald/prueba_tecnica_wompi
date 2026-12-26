@@ -1,0 +1,7 @@
+configuracion,enfoque,costo global,costo alternativa,diferencia,IC inf.,IC sup.,P(dif<0),grupos peores,cambiar
+principal,global con el grupo como variable,824.8288784996254,819.3257519366374,-5.505505505505505,-19.522647647647645,7.510635635635633,0.804,ninguno,False
+principal,un modelo por grupo,824.8288784996254,841.5931108382038,16.766766766766768,-0.1313813813813757,32.79529529529528,0.026,grupo 1,False
+con la otra versión de ubicación,global con el grupo como variable,824.8288784996254,825.5804433465535,0.7507507507507507,-9.63776276276276,10.76076076076076,0.463,ninguno,False
+con la otra versión de ubicación,un modelo por grupo,824.8288784996254,832.8363863209249,8.008008008008009,-9.01526526526526,23.6549049049049,0.183,ninguno,False
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",global con el grupo como variable,824.8288784996254,825.8274688263393,1.001001001001001,-11.764889889889888,13.648023023023015,0.467,ninguno,False
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",un modelo por grupo,824.8288784996254,856.1126674133786,31.281281281281284,14.136011011011014,47.7977977977978,0.0,"grupo 0,grupo 1",False

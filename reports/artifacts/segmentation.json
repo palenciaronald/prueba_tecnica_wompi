@@ -1,0 +1,386 @@
+{
+ "version_principal": "sin ubicación",
+ "k": 2,
+ "use_geo": false,
+ "k_elegido": {
+  "sin ubicación": 2,
+  "con ubicación": 2
+ },
+ "configs": [
+  {
+   "nombre": "principal",
+   "use_geo": false,
+   "k": 2
+  },
+  {
+   "nombre": "con la otra versión de ubicación",
+   "use_geo": true,
+   "k": 2
+  },
+  {
+   "nombre": "K = 3 o más (mejor silueta, sin filtro de estabilidad)",
+   "use_geo": false,
+   "k": 3
+  }
+ ],
+ "barrido": {
+  "sin ubicación": [
+   {
+    "k": 2,
+    "silhouette": 0.23354,
+    "inertia": 39844.48901,
+    "min_size": 2794,
+    "min_share": 0.3496,
+    "ari_seeds": 0.99349,
+    "ari_seeds_min": 0.98692,
+    "ari_boot": 0.96341,
+    "ari_boot_min": 0.90088
+   },
+   {
+    "k": 3,
+    "silhouette": 0.20618,
+    "inertia": 35381.48961,
+    "min_size": 1524,
+    "min_share": 0.19069,
+    "ari_seeds": 0.57084,
+    "ari_seeds_min": 0.29498,
+    "ari_boot": 0.75258,
+    "ari_boot_min": 0.40553
+   },
+   {
+    "k": 4,
+    "silhouette": 0.20415,
+    "inertia": 31288.88414,
+    "min_size": 417,
+    "min_share": 0.05218,
+    "ari_seeds": 0.77694,
+    "ari_seeds_min": 0.39839,
+    "ari_boot": 0.86728,
+    "ari_boot_min": 0.40812
+   },
+   {
+    "k": 5,
+    "silhouette": 0.17349,
+    "inertia": 28563.22981,
+    "min_size": 389,
+    "min_share": 0.04867,
+    "ari_seeds": 0.76533,
+    "ari_seeds_min": 0.50229,
+    "ari_boot": 0.88327,
+    "ari_boot_min": 0.50885
+   },
+   {
+    "k": 6,
+    "silhouette": 0.15467,
+    "inertia": 26661.23869,
+    "min_size": 345,
+    "min_share": 0.04317,
+    "ari_seeds": 0.74807,
+    "ari_seeds_min": 0.54955,
+    "ari_boot": 0.86598,
+    "ari_boot_min": 0.49388
+   },
+   {
+    "k": 7,
+    "silhouette": 0.15577,
+    "inertia": 25265.37962,
+    "min_size": 341,
+    "min_share": 0.04267,
+    "ari_seeds": 0.70763,
+    "ari_seeds_min": 0.50328,
+    "ari_boot": 0.90147,
+    "ari_boot_min": 0.76166
+   },
+   {
+    "k": 8,
+    "silhouette": 0.15804,
+    "inertia": 24132.62455,
+    "min_size": 334,
+    "min_share": 0.04179,
+    "ari_seeds": 0.72839,
+    "ari_seeds_min": 0.5396,
+    "ari_boot": 0.79563,
+    "ari_boot_min": 0.60762
+   }
+  ],
+  "con ubicación": [
+   {
+    "k": 2,
+    "silhouette": 0.22187,
+    "inertia": 45298.5386,
+    "min_size": 2955,
+    "min_share": 0.36974,
+    "ari_seeds": 0.99557,
+    "ari_seeds_min": 0.98997,
+    "ari_boot": 0.96751,
+    "ari_boot_min": 0.93415
+   },
+   {
+    "k": 3,
+    "silhouette": 0.1918,
+    "inertia": 40737.70412,
+    "min_size": 488,
+    "min_share": 0.06106,
+    "ari_seeds": 0.66269,
+    "ari_seeds_min": 0.35577,
+    "ari_boot": 0.88625,
+    "ari_boot_min": 0.45162
+   },
+   {
+    "k": 4,
+    "silhouette": 0.19026,
+    "inertia": 36700.22747,
+    "min_size": 439,
+    "min_share": 0.05493,
+    "ari_seeds": 0.61775,
+    "ari_seeds_min": 0.41683,
+    "ari_boot": 0.91919,
+    "ari_boot_min": 0.44124
+   },
+   {
+    "k": 5,
+    "silhouette": 0.15648,
+    "inertia": 33895.47964,
+    "min_size": 407,
+    "min_share": 0.05093,
+    "ari_seeds": 0.75927,
+    "ari_seeds_min": 0.4921,
+    "ari_boot": 0.93907,
+    "ari_boot_min": 0.85642
+   },
+   {
+    "k": 6,
+    "silhouette": 0.13643,
+    "inertia": 31902.87389,
+    "min_size": 340,
+    "min_share": 0.04254,
+    "ari_seeds": 0.81626,
+    "ari_seeds_min": 0.61904,
+    "ari_boot": 0.91471,
+    "ari_boot_min": 0.46849
+   },
+   {
+    "k": 7,
+    "silhouette": 0.13781,
+    "inertia": 30483.43407,
+    "min_size": 335,
+    "min_share": 0.04192,
+    "ari_seeds": 0.72379,
+    "ari_seeds_min": 0.54043,
+    "ari_boot": 0.84365,
+    "ari_boot_min": 0.5654
+   },
+   {
+    "k": 8,
+    "silhouette": 0.13973,
+    "inertia": 29234.04512,
+    "min_size": 333,
+    "min_share": 0.04167,
+    "ari_seeds": 0.62665,
+    "ari_seeds_min": 0.37935,
+    "ari_boot": 0.70742,
+    "ari_boot_min": 0.47417
+   }
+  ]
+ },
+ "silueta_nula": {
+  "sin ubicación": [
+   {
+    "k": 2,
+    "silhouette_null": 0.27329
+   },
+   {
+    "k": 3,
+    "silhouette_null": 0.19584
+   },
+   {
+    "k": 4,
+    "silhouette_null": 0.13074
+   },
+   {
+    "k": 5,
+    "silhouette_null": 0.13206
+   },
+   {
+    "k": 6,
+    "silhouette_null": 0.11488
+   },
+   {
+    "k": 7,
+    "silhouette_null": 0.11509
+   },
+   {
+    "k": 8,
+    "silhouette_null": 0.10983
+   }
+  ],
+  "con ubicación": [
+   {
+    "k": 2,
+    "silhouette_null": 0.25627
+   },
+   {
+    "k": 3,
+    "silhouette_null": 0.17042
+   },
+   {
+    "k": 4,
+    "silhouette_null": 0.11577
+   },
+   {
+    "k": 5,
+    "silhouette_null": 0.11137
+   },
+   {
+    "k": 6,
+    "silhouette_null": 0.09601
+   },
+   {
+    "k": 7,
+    "silhouette_null": 0.09674
+   },
+   {
+    "k": 8,
+    "silhouette_null": 0.08815
+   }
+  ]
+ },
+ "perfil": [
+  {
+   "grupo": 0,
+   "n": 5198,
+   "share": 0.6504,
+   "mediana_garageSpaces": 1.0,
+   "mediana_yearBuilt": 1984.0,
+   "mediana_numOfPatioAndPorchFeatures": 0.0,
+   "mediana_avgSchoolRating": 4.6667,
+   "mediana_MedianStudentsPerTeacher": 14.0,
+   "mediana_numOfBathrooms": 2.0,
+   "mediana_numOfBedrooms": 3.0,
+   "mediana_latitude": 30.2713,
+   "mediana_longitude": -97.7418,
+   "mediana_lotSizeSqFt": 7187.0,
+   "prop_hasSpa": 0.0514,
+   "prop_Condo": 0.0485,
+   "prop_Multiple Occupancy": 0.0048,
+   "prop_Single Family": 0.9244,
+   "prop_Townhouse": 0.0171,
+   "prop_otro": 0.0052
+  },
+  {
+   "grupo": 1,
+   "n": 2794,
+   "share": 0.3496,
+   "mediana_garageSpaces": 2.0,
+   "mediana_yearBuilt": 1999.0,
+   "mediana_numOfPatioAndPorchFeatures": 0.0,
+   "mediana_avgSchoolRating": 7.3333,
+   "mediana_MedianStudentsPerTeacher": 16.0,
+   "mediana_numOfBathrooms": 3.0,
+   "mediana_numOfBedrooms": 4.0,
+   "mediana_latitude": 30.3199,
+   "mediana_longitude": -97.8492,
+   "mediana_lotSizeSqFt": 11761.2,
+   "prop_hasSpa": 0.1385,
+   "prop_Condo": 0.0072,
+   "prop_Multiple Occupancy": 0.0082,
+   "prop_Single Family": 0.9735,
+   "prop_Townhouse": 0.0011,
+   "prop_otro": 0.01
+  }
+ ],
+ "rango_por_grupo": [
+  {
+   "row_0": 0,
+   "0-250000": 0.1818,
+   "250000-350000": 0.3338,
+   "350000-450000": 0.2541,
+   "450000-650000": 0.1481,
+   "650000+": 0.0821
+  },
+  {
+   "row_0": 1,
+   "0-250000": 0.019,
+   "250000-350000": 0.053,
+   "350000-450000": 0.1854,
+   "450000-650000": 0.3751,
+   "650000+": 0.3676
+  }
+ ],
+ "contribucion": [
+  {
+   "index": "log_lot",
+   "parte de la varianza entre grupos": 0.2956,
+   "eta² (varianza propia explicada)": 0.2671
+  },
+  {
+   "index": "numOfBathrooms",
+   "parte de la varianza entre grupos": 0.2449,
+   "eta² (varianza propia explicada)": 0.3698
+  },
+  {
+   "index": "numOfBedrooms",
+   "parte de la varianza entre grupos": 0.1587,
+   "eta² (varianza propia explicada)": 0.3459
+  },
+  {
+   "index": "MedianStudentsPerTeacher",
+   "parte de la varianza entre grupos": 0.1586,
+   "eta² (varianza propia explicada)": 0.3015
+  },
+  {
+   "index": "avgSchoolRating",
+   "parte de la varianza entre grupos": 0.1043,
+   "eta² (varianza propia explicada)": 0.3918
+  },
+  {
+   "index": "yearBuilt",
+   "parte de la varianza entre grupos": 0.0197,
+   "eta² (varianza propia explicada)": 0.0594
+  },
+  {
+   "index": "garageSpaces",
+   "parte de la varianza entre grupos": 0.009,
+   "eta² (varianza propia explicada)": 0.0299
+  },
+  {
+   "index": "numOfPatioAndPorchFeatures",
+   "parte de la varianza entre grupos": 0.0073,
+   "eta² (varianza propia explicada)": 0.0107
+  },
+  {
+   "index": "hasSpa",
+   "parte de la varianza entre grupos": 0.0012,
+   "eta² (varianza propia explicada)": 0.023
+  },
+  {
+   "index": "home_Single Family",
+   "parte de la varianza entre grupos": 0.0004,
+   "eta² (varianza propia explicada)": 0.01
+  },
+  {
+   "index": "home_Condo",
+   "parte de la varianza entre grupos": 0.0003,
+   "eta² (varianza propia explicada)": 0.0118
+  },
+  {
+   "index": "home_Townhouse",
+   "parte de la varianza entre grupos": 0.0,
+   "eta² (varianza propia explicada)": 0.0051
+  },
+  {
+   "index": "home_otro",
+   "parte de la varianza entre grupos": 0.0,
+   "eta² (varianza propia explicada)": 0.0008
+  },
+  {
+   "index": "home_Multiple Occupancy",
+   "parte de la varianza entre grupos": 0.0,
+   "eta² (varianza propia explicada)": 0.0004
+  }
+ ],
+ "pca_varianza": [
+  0.3576,
+  0.1679
+ ]
+}

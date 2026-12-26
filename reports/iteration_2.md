@@ -33,8 +33,6 @@ sintéticos no hacían depender el precio del tamaño del lote.
 
 ## Pendiente
 
-- `docs/architecture/system_batch.pdf` no coincide con `aws_produccion.drawio` (inferencia en ECS o Processing contra Batch
-  Transform). Se reemplaza al exportar el diagrama a PDF. `containers.md` y `components.md` se alinean en la misma pasada.
 - El adaptador `inference.py` para Batch Transform y el job de features están diseñados, no construidos.
 - Revisión del autor de notebooks e informes.
 - No se probaron: GitHub Actions en GitHub, el despliegue en AWS ni la interfaz Streamlit a mano.

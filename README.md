@@ -61,7 +61,7 @@ Luego, en este orden:
 1. `notebooks/00_resumen.ipynb`: experimentación, evaluación y selección del modelo y de sus hiperparámetros en un solo notebook, con
    enlaces a los demás.
 2. `reports/technical_report.pdf` (fuente en `technical_report.tex`; se compila con `cd reports && tectonic technical_report.tex`): informe completo, con resultados, costo para el negocio y tabla de acciones.
-3. `docs/architecture/system_batch.pdf`: el sistema batch en una página.
+3. `docs/architecture/aws_produccion.pdf`: la arquitectura batch en una página (fuente editable en `aws_produccion.drawio`).
 4. `reports/monitoring_simulation.md`: qué alerta suena ante una falla simulada y qué se hace.
 
 ## 2. Entorno de ejecución

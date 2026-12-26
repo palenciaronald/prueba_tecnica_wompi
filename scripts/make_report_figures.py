@@ -79,3 +79,61 @@ for ax, (col, title) in zip(axes.flat, panels, strict=True):
 plt.tight_layout()
 plt.savefig(FIG / "eda_by_range.png", dpi=170)
 plt.close(fig)
+
+
+# --- Segmentation (notebook 02) and diagnosis (notebook 07). Development set only; cells and intervals, never rows.
+seg_path = ART / "segmentation.json"
+if seg_path.exists():
+    from sklearn.preprocessing import RobustScaler
+
+    from pricerange.segmentation import SegmentationModel, order_labels, pca_projection, segment_matrix
+    from pricerange.segmentation.plots import (
+        plot_group_metrics,
+        plot_overfit_and_curve,
+        plot_paired,
+        plot_projection_and_map,
+        plot_range_by_group,
+        plot_segment_errors,
+        plot_sweep,
+    )
+
+    seg = json.loads(seg_path.read_text())
+    sweeps = {n: pd.DataFrame(v) for n, v in seg["barrido"].items()}
+    nulls = {n: pd.DataFrame(v) for n, v in seg["silueta_nula"].items()}
+    fig = plot_sweep(sweeps, nulls)
+    fig.savefig(FIG / "seg_sweep.png", dpi=150)
+    plt.close(fig)
+
+    dev = dev.reset_index(drop=True)
+    model = SegmentationModel(seg["k"], seg["use_geo"]).fit(dev)
+    lab = order_labels(dev, model.labels_)
+    mat, _, _ = segment_matrix(dev, seg["use_geo"])
+    coords, ratio = pca_projection(RobustScaler().fit_transform(mat))
+    fig = plot_projection_and_map(coords, ratio, lab, dev.latitude.to_numpy(), dev.longitude.to_numpy(), seg["k"])
+    fig.savefig(FIG / "seg_pca_map.png", dpi=150)
+    plt.close(fig)
+    ct = pd.crosstab(lab, dev.priceRange, normalize="index").reindex(columns=order)
+    fig = plot_range_by_group(ct)
+    fig.savefig(FIG / "seg_range_by_group.png", dpi=150)
+    plt.close(fig)
+
+if (ART / "diagnostic.json").exists():
+    diag = json.loads((ART / "diagnostic.json").read_text())
+    fig = plot_group_metrics(pd.read_csv(ART / "diag_group_performance.csv"))
+    fig.savefig(FIG / "diag_group_metrics.png", dpi=150)
+    plt.close(fig)
+    alt = pd.read_csv(ART / "diag_alternatives.csv")
+    short_cfg = {"principal": "K=2 sin ubicación", "con la otra versión de ubicación": "K=2 con ubicación"}
+    short_cfg = alt.configuracion.map(lambda c: short_cfg.get(c, "K=3 sin ubicación"))
+    forest = pd.DataFrame({"etiqueta": short_cfg + " · " + alt.enfoque, "diff": alt.diferencia,
+                           "lo": alt["IC inf."], "hi": alt["IC sup."]})
+    fig = plot_paired(forest)
+    fig.savefig(FIG / "diag_alternatives.png", dpi=150)
+    plt.close(fig)
+    fig = plot_overfit_and_curve(pd.read_csv(ART / "diag_overfit.csv"), pd.read_csv(ART / "diag_learning_curve.csv"))
+    fig.savefig(FIG / "diag_overfit_curve.png", dpi=150)
+    plt.close(fig)
+    fig = plot_segment_errors(pd.read_csv(ART / "diag_segment_errors.csv"))
+    fig.savefig(FIG / "diag_segment_errors.png", dpi=150)
+    plt.close(fig)
+    print("segmentation and diagnosis figures written")

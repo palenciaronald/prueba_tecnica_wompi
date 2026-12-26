@@ -1,0 +1,15 @@
+configuracion,enfoque,segmento,n,diff,lo,hi,p_below_zero
+principal,global con el grupo como variable,grupo 0,5197,-6.157398499134116,-21.170867808350966,9.818164325572441,0.758
+principal,global con el grupo como variable,grupo 1,2795,-4.293381037567084,-24.329159212880143,15.76028622540249,0.651
+principal,un modelo por grupo,grupo 0,5197,7.504329420819704,-10.395420434866265,26.746199730613814,0.211
+principal,un modelo por grupo,grupo 1,2795,33.98926654740608,5.715563506261189,61.89624329159213,0.011
+con la otra versión de ubicación,global con el grupo como variable,grupo 0,5041,3.3723467565959138,-9.72029359254116,15.473120412616545,0.301
+con la otra versión de ubicación,global con el grupo como variable,grupo 1,2951,-3.727549983056591,-20.679430701457125,13.563198915621815,0.663
+con la otra versión de ubicación,un modelo por grupo,grupo 0,5041,1.9837333862328903,-17.263439793691724,21.424320571315214,0.411
+con la otra versión de ubicación,un modelo por grupo,grupo 1,2951,18.298881735005082,-9.827177228058286,45.747204337512706,0.099
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",global con el grupo como variable,grupo 0,4347,5.751092707614446,-11.277892799631925,23.930296756383708,0.264
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",global con el grupo como variable,grupo 1,2554,5.873140172278779,-15.270164447924824,28.974158183241972,0.274
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",global con el grupo como variable,grupo 2,1091,-29.33088909257562,-72.43354720439962,11.9385884509624,0.918
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",un modelo por grupo,grupo 0,4347,30.595813204508858,9.195997239475506,54.29606625258799,0.003
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",un modelo por grupo,grupo 1,2554,35.630383711824585,7.047768206734534,66.56225528582615,0.007
+"K = 3 o más (mejor silueta, sin filtro de estabilidad)",un modelo por grupo,grupo 2,1091,23.831347387717692,-30.270394133822162,78.82676443629698,0.167

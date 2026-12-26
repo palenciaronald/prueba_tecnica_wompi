@@ -1,0 +1,140 @@
+{
+ "configs": [
+  {
+   "nombre": "principal",
+   "use_geo": false,
+   "k": 2
+  },
+  {
+   "nombre": "con la otra versi\u00f3n de ubicaci\u00f3n",
+   "use_geo": true,
+   "k": 2
+  },
+  {
+   "nombre": "K = 3 o m\u00e1s (mejor silueta, sin filtro de estabilidad)",
+   "use_geo": false,
+   "k": 3
+  }
+ ],
+ "decisions": {
+  "principal | feature": {
+   "overall_interval_below_zero": false,
+   "groups_clearly_worse": [],
+   "change_approach": false
+  },
+  "principal | per_group": {
+   "overall_interval_below_zero": false,
+   "groups_clearly_worse": [
+    "grupo 1"
+   ],
+   "change_approach": false
+  },
+  "con la otra versi\u00f3n de ubicaci\u00f3n | feature": {
+   "overall_interval_below_zero": false,
+   "groups_clearly_worse": [],
+   "change_approach": false
+  },
+  "con la otra versi\u00f3n de ubicaci\u00f3n | per_group": {
+   "overall_interval_below_zero": false,
+   "groups_clearly_worse": [],
+   "change_approach": false
+  },
+  "K = 3 o m\u00e1s (mejor silueta, sin filtro de estabilidad) | feature": {
+   "overall_interval_below_zero": false,
+   "groups_clearly_worse": [],
+   "change_approach": false
+  },
+  "K = 3 o m\u00e1s (mejor silueta, sin filtro de estabilidad) | per_group": {
+   "overall_interval_below_zero": false,
+   "groups_clearly_worse": [
+    "grupo 0",
+    "grupo 1"
+   ],
+   "change_approach": false
+  }
+ },
+ "fold_ari": {
+  "principal": 0.980724781100748,
+  "con la otra versi\u00f3n de ubicaci\u00f3n": 0.9871694062885515,
+  "K = 3 o m\u00e1s (mejor silueta, sin filtro de estabilidad)": 0.6527989488835454
+ },
+ "fallback": {
+  "principal": [
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "con la otra versi\u00f3n de ubicaci\u00f3n": [
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "K = 3 o m\u00e1s (mejor silueta, sin filtro de estabilidad)": [
+   [
+    1
+   ],
+   [],
+   [],
+   [
+    2
+   ],
+   []
+  ]
+ },
+ "reference": [
+  {
+   "cifra": "costo por 1.000 (validaci\u00f3n cruzada)",
+   "referencia": 825.0,
+   "obtenido": 824.8289
+  },
+  {
+   "cifra": "kappa cuadr\u00e1tico",
+   "referencia": 0.827,
+   "obtenido": 0.8272
+  },
+  {
+   "cifra": "acierto",
+   "referencia": 0.638,
+   "obtenido": 0.6379
+  },
+  {
+   "cifra": "acierto en entrenamiento",
+   "referencia": 0.867,
+   "obtenido": 0.8674
+  },
+  {
+   "cifra": "curva de costo 25%",
+   "referencia": 919.0,
+   "obtenido": 900.4079
+  },
+  {
+   "cifra": "curva de costo 50%",
+   "referencia": 859.0,
+   "obtenido": 866.3741
+  },
+  {
+   "cifra": "curva de costo 75%",
+   "referencia": 838.0,
+   "obtenido": 835.8381
+  },
+  {
+   "cifra": "curva de costo 100%",
+   "referencia": 825.0,
+   "obtenido": 824.8289
+  },
+  {
+   "cifra": "acierto del rango m\u00e1s barato (\u2248 0,50)",
+   "referencia": 0.5,
+   "obtenido": 0.498
+  },
+  {
+   "cifra": "subestimaci\u00f3n del rango m\u00e1s barato (0)",
+   "referencia": 0.0,
+   "obtenido": 0.0
+  }
+ ]
+}

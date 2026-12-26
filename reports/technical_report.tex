@@ -261,6 +261,39 @@ datos se ajusta solo con la partición de entrenamiento.
 \end{keybox}
 No hay fechas, por lo que no es posible una validación temporal.
 
+\subsection{Segmentación de la población}
+Se agrupó el desarrollo con K-means (K de 2 a 8) usando solo variables estructuradas: el rango de precio, el
+identificador y la descripción no participan. El lote entra en logaritmo, el escalado es robusto y el tipo de
+inmueble se agrupa. Se comparó una versión sin latitud ni longitud con otra que las incluye, para ver si la
+ubicación domina.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{seg_sweep.png}
+\caption{Silueta, inercia y estabilidad (índice de Rand ajustado) por número de grupos. La línea punteada es la
+silueta con las columnas barajadas por separado.}
+\end{figure}
+La silueta es baja en todos los K ($0{,}234$ con $K=2$ y $0{,}158$ con $K=8$, sin ubicación) y la inercia baja sin
+codo. Con $K=2$ la silueta es menor que la de las columnas barajadas ($0{,}273$) y solo desde $K=4$ la supera.
+Solo $K=2$ es estable (ARI entre semillas $0{,}99$); desde $K=3$ queda entre $0{,}57$ y $0{,}78$. La regla fijada
+de antemano (mayor silueta con estabilidad media de al menos $0{,}8$ y grupo mínimo de $5\%$) elige $K=2$ sin
+ubicación. Agregar la ubicación casi no cambia la partición (ARI $0{,}87$) y ninguna variable domina: lote
+($29{,}6\%$ de la varianza entre grupos), baños ($24{,}5\%$), habitaciones ($15{,}9\%$) y estudiantes por docente
+($15{,}9\%$).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{seg_pca_map.png}
+\caption{Plano de componentes principales y mapa, agregados por celda (grupo dominante).}
+\end{figure}
+El grupo 0 ($65\%$) es de viviendas más pequeñas y antiguas (lote $7.187$ pies², calificación escolar $4{,}67$, año
+$1984$); el grupo 1 ($35\%$), de viviendas más grandes y recientes (lote $11.761$, calificación $7{,}33$, año $1999$).
+Los dos se tocan en el plano de componentes y se mezclan en el mapa. Solo para describir, el rango medio es $1{,}62$ en
+el grupo 0 y $3{,}02$ en el grupo 1, pero ambos contienen todos los rangos.
+
+\begin{keybox}
+\textbf{Conclusión.} No hay evidencia de segmentos claros: la población se parece más a un continuo que se puede
+partir en dos mitades estables. Lo que no se demostró es que no existan subpoblaciones que estas variables no capturan.
+\end{keybox}
+
 %=============================================================
 \section{Metodología}
 \subsection{Métrica de negocio y regla de decisión}
@@ -398,6 +431,45 @@ contra $65\%$ de esta.
 Lo que más pesa es la distancia al centro, el tamaño del lote y la interacción entre calificación escolar y
 baños. Son variables correlacionadas: la importancia describe al modelo, no las causas del precio.
 
+\subsection{Diagnóstico: un modelo o varios}
+Con los mismos 5 folds y el clustering ajustado dentro del entrenamiento de cada fold, el modelo global rinde distinto
+en los dos grupos: acierto $0{,}597$ y costo $881$ por $1.000$ en el grupo 0, contra $0{,}713$ y $721$ en el grupo 1
+(los intervalos no se solapan). La calibración es aceptable en ambos (ECE $0{,}019$ y $0{,}030$).
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{diag_group_metrics.png}
+\caption{Modelo global por grupo, con intervalo del 95\% por remuestreo.}
+\end{figure}
+
+Se compararon tres enfoques con la misma regla de revisión y matriz de costos: el modelo global, el global con el
+grupo como variable y un modelo por grupo. La regla fijada antes de ver los resultados exigía que todo el intervalo
+de la diferencia pareada quedara por debajo de cero y que ningún grupo empeorara de forma clara.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\textwidth]{diag_alternatives.png}
+\caption{Diferencia pareada de costo por $1.000$ frente al modelo global (intervalo del 95\%).}
+\end{figure}
+Ninguna de las seis comparaciones cumple la regla. Agregar el grupo da $-5{,}5$ (IC $-19{,}5$ a $+7{,}5$) y un modelo
+por grupo $+16{,}8$ (IC $-0{,}1$ a $+32{,}8$), con el grupo 1 claramente peor. Con $K=3$ un modelo por grupo empeora
+$+31{,}3$ (IC $+14{,}1$ a $+47{,}8$). \textbf{Se mantiene el modelo global.}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{diag_overfit_curve.png}
+\caption{Sobreajuste por fold y curva de aprendizaje.}
+\end{figure}
+Hay sobreajuste: el acierto es $0{,}867$ en entrenamiento y $0{,}638$ en validación, con la misma brecha en los 5 folds.
+Con $25\%$, $50\%$, $75\%$ y $100\%$ del entrenamiento el costo es $900$, $866$, $836$ y $825$: más datos ayudan, cada vez
+menos (de $75\%$ a $100\%$ ahorra $11$, menos que la variación entre folds).  La desviación del costo entre folds
+con $25\%$ del entrenamiento es $44$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{diag_segment_errors.png}
+\caption{Acierto y costo por segmento, con intervalo del 95\%. La línea punteada es el promedio ponderado.}
+\end{figure}
+Los errores se concentran en el rango más barato (acierto $0{,}498$, todos los errores por sobrestimación), en las casas
+anteriores a 1970 (acierto $0{,}522$ contra $0{,}665$) y en los lotes de tamaño medio. Los tipos distintos de la casa
+unifamiliar tienen entre $48$ y $272$ casos y sus intervalos son anchos, así que no concluyen.
+
 %=============================================================
 \section{Impacto en el negocio}
 \subsection{Comparación de políticas}
@@ -511,7 +583,8 @@ cada cifra. Los datos no se publican.
 \item \textbf{Sin fechas.} No hay validación temporal y la deriva mostrada es simulada.
 \item \textbf{Cobertura.} Casi todo es Austin y casas unifamiliares; no se puede esperar que generalice.
 \item \textbf{Supuestos de negocio.} Costos, capacidad y que la revisión acierte no están validados.
-\item \textbf{Calibración.} Es buena en promedio, no necesariamente por segmento.
+\item \textbf{Calibración.} Es buena en promedio y en los dos grupos de la segmentación (ECE menor que $0{,}05$); por tipo de inmueble hay pocos casos para afirmarlo.
+\item \textbf{Segmentos.} No hay grupos claros y un modelo por grupo no bajó el costo; no se probó con variables que hoy faltan, como el área construida.
 \item \textbf{Entrenamiento.} El modelo entregado usa el 80\% de los datos.
 \end{itemize}
 
