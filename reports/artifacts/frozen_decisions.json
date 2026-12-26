@@ -1,6 +1,6 @@
 {
-  "frozen_at": "2026-12-26T02:31:10+00:00",
-  "git_commit": "b91f80f",
+  "frozen_at": "2026-12-26T18:13:32+00:00",
+  "git_commit": "07d0050",
   "variant": "catboost_ordinal|none",
   "params": "defaults",
   "features": {

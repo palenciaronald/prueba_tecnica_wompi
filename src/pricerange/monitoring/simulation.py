@@ -175,7 +175,7 @@ def write_report(res: dict, path, figure_path=None) -> None:
 
         fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
         weeks = [w["week"] for w in res["weekly"]]
-        colors = ["#c0392b" if w["simulated_drift"] else "#2262ab" for w in res["weekly"]]
+        colors = ["#c0392b" if w["simulated_drift"] else "#01845C" for w in res["weekly"]]
         axes[0].bar(weeks, [w["prediction_psi"]["value"] for w in res["weekly"]], color=colors)
         axes[0].axhline(0.25, color="gray", ls="--", lw=1)
         axes[0].set_title("PSI de las predicciones por semana (rojo = falla simulada)", fontsize=9)

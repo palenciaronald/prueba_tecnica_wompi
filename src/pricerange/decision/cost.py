@@ -85,6 +85,9 @@ def bootstrap_ci(values, cfg: dict | None = None, stat=np.mean) -> tuple[float, 
     return float(lo), float(hi)
 
 
+RANDOM_REVIEW = "revisar al azar"
+
+
 def compare_policies(y, proba, extra: dict[str, np.ndarray] | None = None, cfg: dict | None = None) -> pd.DataFrame:
     """Cost per 1,000 (with bootstrap interval) of: review everything, review nothing, the iteration-1 rule
     (lowest confidence, 30%), and the cost rule. ``extra`` adds named flag arrays."""
@@ -101,13 +104,18 @@ def compare_policies(y, proba, extra: dict[str, np.ndarray] | None = None, cfg: 
         "regla de costo esperado": review_flags_cost(proba, cfg),
     }
     policies.update(extra or {})
+    costs = {name: (flags, item_costs(y, pred, flags, cfg)) for name, flags in policies.items()}
+    # Same capacity as the cost rule but picked at random: each property is reviewed with probability ``capacity``.
+    cap = cfg["review_capacity"]
+    costs[RANDOM_REVIEW] = (None, cap * costs["revisar todo"][1] + (1 - cap) * costs["no revisar nada"][1])
     rows = []
-    for name, flags in policies.items():
-        ic = item_costs(y, pred, flags, cfg)
+    for name, (flags, ic) in costs.items():
         lo, hi = bootstrap_ci(ic, cfg)
-        kept = ~flags
+        kept = np.ones(len(y), dtype=bool) if flags is None else ~flags
         rows.append({
-            "politica": name, "revisados": float(np.mean(flags)), "costo_por_1000": float(ic.mean() * cfg["per"]),
+            "politica": name,
+            "revisados": cap if flags is None else float(np.mean(flags)),
+            "costo_por_1000": float(ic.mean() * cfg["per"]),
             "ic_bajo": lo, "ic_alto": hi,
             "acierto_no_revisados": float(np.mean(pred[kept] == y[kept])) if kept.any() else float("nan"),
         })
@@ -145,7 +153,9 @@ def sensitivity_grid(y, proba, cfg: dict | None = None) -> pd.DataFrame:
 
 
 def value_breakdown(policies: pd.DataFrame, cfg: dict | None = None) -> pd.DataFrame:
-    """Split each policy cost into review and errors, and value it against reviewing everything.
+    """Split each policy cost into review and errors, and value it against reviewing at random.
+
+    Reviewing everything breaks the capacity limit, so the reference is a random review of the same capacity.
 
     ``policies`` is the output of :func:`compare_policies` (columns ``politica``, ``revisados``, ``costo_por_1000``).
     All columns are per ``cfg["per"]`` properties except the yearly one, which uses ``cfg["money_example"]``.
@@ -154,7 +164,7 @@ def value_breakdown(policies: pd.DataFrame, cfg: dict | None = None) -> pd.DataF
     money, per = cfg["money_example"], cfg["per"]
     review = policies["revisados"] * per * cfg["review_cost"]
     total = policies["costo_por_1000"]
-    saving = per * cfg["review_cost"] - total
+    saving = total[policies["politica"] == RANDOM_REVIEW].iloc[0] - total
     units = money["review_cost_cop"] / cfg["review_cost"]
     yearly = saving * money["batch_size"] / per * money["batches_per_year"] * units / 1e6
     return pd.DataFrame({
@@ -162,6 +172,6 @@ def value_breakdown(policies: pd.DataFrame, cfg: dict | None = None) -> pd.DataF
         "costo de revisar": review,
         "costo de equivocarse": total - review,
         "costo total": total,
-        "ahorro vs. revisar todo": saving,
+        "ahorro vs. revisar al azar": saving,
         "ahorro al año (millones COP, ilustrativo)": yearly,
     })

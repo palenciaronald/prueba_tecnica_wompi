@@ -26,14 +26,15 @@ cuesta 1, fallar por un rango 2 y fallar por dos o más 8. El kappa cuadrático 
 
 **Cuánto cuesta equivocarse y cuánto se ahorra**
 
-| Por cada 1.000 inmuebles (validación) | Revisar | Equivocarse | Total | Ahorro frente a revisar todo |
+| Por cada 1.000 inmuebles (validación) | Revisar | Equivocarse | Total | Ahorro frente a revisar al azar |
 |---|---|---|---|---|
-| Revisar todo | 1.000 | 0 | 1.000 | 0 |
-| No revisar nada | 0 | 1.006 | 1.006 | −6 |
-| **Modelo + revisar el 30%** | **300** | **530** | **830** | **170** |
+| Revisar el 30% al azar | 300 | 704 | 1.004 | 0 |
+| No revisar nada | 0 | 1.006 | 1.006 | −2 |
+| **Modelo + revisar el 30%** | **300** | **530** | **830** | **174** |
 
-A modo de ilustración, si una revisión costara $20.000 COP (**cifra inventada**), el ahorro serían unos $3,4 millones por lote de 1.000
-inmuebles, cerca de $177 millones al año.
+A modo de ilustración, si una revisión costara $50.000 COP (**supuesto de negocio**), el ahorro serían unos $8,7 millones por lote de 1.000
+inmuebles, cerca de $454 millones al año. Es costo de errores evitado, con la misma carga de revisión. Revisar todo (1.000) no es
+una alternativa: supera el tope del 30%.
 
 La cifra de 825 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 830 aplica el mismo tope una sola
 vez sobre todo el 80% de desarrollo (es la de las políticas).
@@ -164,13 +165,28 @@ Colocar el archivo en **`data/raw/challenge_train.csv`**. No está en el reposit
 
 ## 6. Declaración de uso de IA generativa
 
-| Herramienta | Tipo de uso | Flujo de trabajo |
-|---|---|---|
-| Claude Code | Ayuda conceptual, exploración, redacción de especificaciones y revisión | Se usó para explorar el problema; redactar la constitución, las especificaciones, los planes y las tareas con Spec Kit (`specs/001-*`, `specs/002-*`); revisar los resultados; y ampliar el notebook de EDA (`02_eda`). |
-| Kiro CLI | Generación de código, notebooks, pruebas e informes | Implementó las tareas de `specs/001-*/tasks.md` y de `specs/002-*/tasks.md`. Hizo un commit local por fase, con pruebas y notebooks ejecutados. Cada cifra de los informes sale de una ejecución. |
+Usé IA generativa a lo largo del proyecto, dentro de un flujo de trabajo propio (*harness*) que estoy construyendo como científico de
+datos y de ML.
 
-Las cifras provienen de código ejecutado en este repositorio. **El autor todavía no ha revisado en detalle** los notebooks ni los informes
-más recientes.
+| Herramienta | Tipo de uso |
+|---|---|
+| Claude Code | Discusión del problema y del diseño, especificaciones, código, notebooks, informe, presentación, arquitectura y revisión |
+| Kiro CLI | Implementación de tareas especificadas: código, pruebas, notebooks e informes |
+| Spec Kit | Método de desarrollo guiado por especificaciones |
+
+**Flujo de trabajo**
+
+1. Discuto el problema con el asistente y decido el enfoque.
+2. Las decisiones se convierten en especificación, plan y tareas (`specs/`).
+3. Las ejecutan agentes separados por fase: negocio, comprensión de datos, preparación, torneo, evaluación y productización
+   (`.claude/agents/`, `.kiro/agents/`).
+4. Reviso cada iteración y pido ajustes.
+
+**Controles:** las cifras salen de código ejecutado en este repositorio, hay pruebas automatizadas y las referencias se verificaron por
+resumen o ficha antes de citarlas. La revisión encontró errores de la IA que se corrigieron; por ejemplo, el torneo se había corrido con
+hiperparámetros fijados a mano aunque la documentación decía que eran los de cada librería, y se repitió.
+
+*Pendiente antes de entregar: mi revisión detallada de la versión más reciente del informe y de la presentación.*
 
 ## 7. Limitaciones y retos encontrados
 
@@ -181,9 +197,9 @@ más recientes.
 - **Los costos y la capacidad son supuestos.** De 75 escenarios, la regla gana claramente en 30, empata en 25 y pierde en 20 (sobre todo
   si revisar es muy barato o los errores cuestan el doble sin capacidad suficiente).
 - **No hay fechas.** La partición no es temporal y la deriva del monitoreo es simulada (rotulada así), no observada.
-- **El 99% es de Austin y el 94% son casas unifamiliares.** Otros tipos de inmueble aciertan 0,48 contra 0,65, y el modelo no generaliza a
+- **El 99% es de Austin y el 94% son casas unifamiliares.** Otros tipos de inmueble aciertan 0,57 contra 0,64, y el modelo no generaliza a
   otros mercados.
-- **Los extremos se confunden con sus vecinos.** El recall del rango más barato es 0,48.
+- **Los extremos se confunden con sus vecinos.** El recall del rango más barato es 0,50.
 - **Afinar no ayudó.** Optuna no mejoró sobre los parámetros por defecto en inmuebles reservados. El precio de los vecinos tampoco superó
   la variación entre folds.
 - **Lo que no se probó:** los workflows en GitHub, el despliegue en AWS (nada está desplegado) y la interfaz fuera de local.

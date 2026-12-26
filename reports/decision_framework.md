@@ -35,12 +35,13 @@ Costo por 1.000 inmuebles (menor es mejor), con intervalo del 95% por remuestreo
 
 | Política | Desarrollo, fuera de fold | Prueba (10%, no limpia) |
 |---|---|---|
-| Revisar todo | 1.000 | 1.000 |
+| Revisar todo (supera la capacidad) | 1.000 | 1.000 |
+| Revisar el 30% al azar | 1.004 (975 a 1.032) | 946 (870 a 1.015) |
 | No revisar nada | 1.006 (964 a 1.045) | 923 (815 a 1.021) |
 | Regla de menor confianza | 855 (824 a 887) | 775 (699 a 849) |
 | **Regla de costo esperado** | **830 (801 a 857)** | **759 (690 a 827)** |
 
-- La regla cuesta menos que revisar todo y que no revisar nada, en desarrollo y en la prueba (criterio de éxito cumplido).
+- La regla cuesta menos que revisar todo, que no revisar nada y que revisar al azar la misma cantidad (criterio de éxito cumplido).
 - Frente a la regla de menor confianza gana por poco (25 por 1.000 en desarrollo y 16 en la prueba), con intervalos que se solapan.
 - Los inmuebles no revisados se aciertan en 70,1% (desarrollo) y 71,5% (prueba), contra 63,8% y 64,4% de acierto global.
 
@@ -48,14 +49,15 @@ Costo por 1.000 inmuebles (menor es mejor), con intervalo del 95% por remuestreo
 
 ## Cuánto cuesta equivocarse, cuánto revisar y cuánto se ahorra
 
-| Por cada 1.000 inmuebles (validación) | Revisar | Equivocarse | Total | Ahorro frente a revisar todo |
+| Por cada 1.000 inmuebles (validación) | Revisar | Equivocarse | Total | Ahorro frente a revisar al azar |
 |---|---|---|---|---|
-| Revisar todo | 1.000 | 0 | 1.000 | 0 |
-| No revisar nada | 0 | 1.006 | 1.006 | −6 |
-| **Modelo + revisar el 30%** | **300** | **530** | **830** | **170** |
+| Revisar el 30% al azar | 300 | 704 | 1.004 | 0 |
+| No revisar nada | 0 | 1.006 | 1.006 | −2 |
+| **Modelo + revisar el 30%** | **300** | **530** | **830** | **174** |
 
-A modo de ilustración, si una revisión costara $20.000 COP (**cifra inventada**), el ahorro serían unos $3,4 millones por lote de 1.000
-inmuebles, cerca de $177 millones al año.
+A modo de ilustración, si una revisión costara $50.000 COP (**supuesto de negocio**), el ahorro serían unos $8,7 millones por lote de 1.000
+inmuebles, cerca de $454 millones al año. Es costo de errores evitado, con la misma carga de revisión. Revisar todo (1.000) no es
+una alternativa: supera el tope del 30%.
 
 ## Capacidad de revisión
 
@@ -91,7 +93,7 @@ más rangos, y la capacidad de revisión disponible.
 - 64,4% se acierta, 32,1% falla por un rango, 2,6% por dos y 0,9% por tres o más.
 - De los 35 errores de dos o más rangos, 25 (71%) quedan en revisión.
 - La revisión se concentra en los rangos intermedios: 49% de los estimados `350000-450000` y 40% de los `450000-650000`, contra 14% a 19% en los otros tres.
-- Otros tipos de inmueble (distintos de casa unifamiliar, 6%) tienen peor acierto (0,48 contra 0,65): conviene revisarlos por política.
+- Otros tipos de inmueble (distintos de casa unifamiliar, 6%) tienen peor acierto (0,57 contra 0,64): conviene revisarlos por política.
 
 ![Matriz de confusión](figures/confusion_matrix.png)
 

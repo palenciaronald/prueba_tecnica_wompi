@@ -15,7 +15,7 @@ per: 1000                     # costs are reported per this many properties
 bootstrap: {n_resamples: 1000, seed: 42, level: 0.95}
 # Illustration ONLY, to express the relative units as money. The review cost is invented: replace it with the real one.
 money_example:
-  review_cost_cop: 20000      # ASSUMPTION: pesos that one detailed review costs (1 relative unit)
+  review_cost_cop: 50000      # ASSUMPTION: pesos that one detailed review costs (1 relative unit)
   batch_size: 1000            # ASSUMPTION: properties per weekly batch
   batches_per_year: 52
 sensitivity:

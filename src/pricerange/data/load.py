@@ -16,14 +16,23 @@ class SchemaError(ValueError):
 NUMERIC: list[str] = list(load_config("data")["numeric_columns"])
 
 
-def _check_boolean(df: pd.DataFrame, col: str) -> None:
-    """Boolean columns accept bool dtype, or numeric 0/1 (nulls allowed); anything else is a schema error."""
+_BOOLEANS = {"true": True, "false": False, "1": True, "0": False, "1.0": True, "0.0": False}
+
+
+def _check_boolean(df: pd.DataFrame, col: str) -> pd.Series:
+    """Boolean columns accept true/false or 0/1, with nulls; anything else is a schema error.
+
+    Returns the column ready for the features: a blank cell turns a boolean column into text or objects.
+    """
     s = df[col]
     if pd.api.types.is_bool_dtype(s):
-        return
+        return s
     if pd.api.types.is_numeric_dtype(s) and set(s.dropna().unique()) <= {0, 1}:
-        return
-    bad = sorted(map(str, set(s.dropna().unique())))[:5]
+        return s
+    mapped = s.map(lambda v: _BOOLEANS.get(str(v).strip().lower()), na_action="ignore")
+    if mapped.notna().equals(s.notna()):
+        return mapped
+    bad = sorted(map(str, set(s[mapped.isna()].dropna().unique())))[:5]
     raise SchemaError(f"Column {col} must be boolean (true/false or 0/1); found {', '.join(bad)}")
 
 
@@ -65,7 +74,9 @@ def validate_frame(df: pd.DataFrame, with_target: bool = False) -> pd.DataFrame:
             except (ValueError, TypeError) as exc:
                 raise SchemaError(f"Column {col} must be numeric") from exc
     for col in cfg["boolean_columns"]:
-        _check_boolean(df, col)
+        values = _check_boolean(df, col)
+        if values is not df[col] and not values.equals(df[col]):
+            df = df.assign(**{col: values})
     bad = impossible_values(df)
     if bad:
         raise SchemaError("Impossible values: " + ", ".join(f"{c} ({n} rows)" for c, n in bad.items()))

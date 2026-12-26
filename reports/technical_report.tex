@@ -3,7 +3,7 @@
 \usepackage{fontspec}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,array,tabularx}
+\usepackage{booktabs,array,tabularx,longtable,pdflscape,caption}
 \usepackage{graphicx,float}
 \usepackage{xcolor}
 \usepackage{enumitem,fancyhdr,titlesec}
@@ -36,6 +36,8 @@
 {\Huge\bfseries\color{marca} Estimación del rango de precio\\[6pt] de inmuebles y decisión de revisión}\\[0.8cm]
 {\Large Reporte técnico --- Prueba de Ciencia de Datos}\\[0.8cm]
 {\color{marca}\rule{\textwidth}{1.2pt}}\\[1.5cm]
+{\Large Ronald Palencia}\\[0.2cm]
+{\large Científico de Datos / ML Engineer}\\[0.6cm]
 {\large Diciembre de 2026}
 \vfill
 \begin{minipage}{0.92\textwidth}
@@ -46,7 +48,7 @@ se elige por el costo de equivocarse y de revisar, no por el porcentaje de acier
 seleccionado, \textbf{CatBoost ordinal} con probabilidades calibradas, acierta el rango exacto en el
 $64\%$ de los casos y queda a un rango o menos en el $95\%$ (kappa cuadrático $0{,}827$, validación
 cruzada). Con costos supuestos, revisar el $30\%$ de mayor riesgo cuesta $830$ unidades por cada
-$1.000$ inmuebles, un $17\%$ menos que revisar todo. Los costos son supuestos y el conjunto de prueba
+$1.000$ inmuebles, un $17\%$ menos que revisar al azar la misma cantidad. Los costos son supuestos y el conjunto de prueba
 no es independiente; ambas cosas se discuten en las limitaciones.
 \end{minipage}
 \vspace*{2cm}
@@ -332,9 +334,36 @@ predicciones fuera de partición que minimizan la pérdida logarítmica.
 %=============================================================
 \section{Variables y modelamiento}
 \subsection{Construcción de variables}
-De las 14 predictoras salen 50 variables: originales, ratios, geográficas (distancias, rotaciones y
-agrupamientos), categorías agrupadas y señales del texto. Cada grupo se midió con y sin él en las mismas
-particiones. La variación del kappa entre particiones es $0{,}0051$.
+De las 14 predictoras crudas se llega a 50 variables. Cada grupo se calcula dentro del pipeline, así que entrenamiento,
+inferencia y monitoreo usan exactamente la misma lógica.
+
+\begin{center}
+\begin{tikzpicture}[node distance=9mm,
+ b/.style={draw=marca,rounded corners=2pt,fill=marca!6,align=center,font=\small,minimum height=12mm,text width=28mm},
+ f/.style={-{Stealth[length=2mm]},marca,thick}]
+\node[b] (a) {\textbf{14}\\predictoras crudas};
+\node[b,right=of a] (b) {\textbf{53}\\variables construidas};
+\node[b,right=of b] (c) {\textbf{--3}\\redundantes o ligadas al precio};
+\node[b,right=of c] (d) {\textbf{50}\\variables del modelo};
+\draw[f] (a)--(b); \draw[f] (b)--(c); \draw[f] (c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lccY}
+\toprule \textbf{Familia} & \textbf{Construidas} & \textbf{Finales} & \textbf{Contenido y motivo}\\ \midrule
+Originales & 13 & 11 & 10 numéricas y \texttt{hasSpa}; recorte de extremos (cuantiles 0,5 y 99,5) y mediana para faltantes. Se descartan \texttt{log\_lot} y \texttt{home\_age}: a un árbol no le agregan nada\\
+Ratios & 5 & 5 & Baños por habitación, habitaciones totales, lote por habitación, calificación escolar $\times$ baños y amenidades totales. Capturan calidad y amplitud relativas\\
+Geográficas & 16 & 16 & Distancia al centro, dos rotaciones de coordenadas, distancia a la zona más cercana y 12 zonas por K-means. Ayudan al árbol a separar zonas mejor que con latitud y longitud solas\\
+Categorías & 8 & 8 & Ciudad y tipo de inmueble; las categorías con menos de 30 casos se agrupan en «otro»\\
+Señales del texto & 11 & 10 & Longitud, palabras y descripción vacía, más indicadoras (piscina, vista, remodelado, inversionista, lujo, agua o golf, obra nueva). Se descarta la que marcaba un monto: es rastro del precio\\
+\bottomrule
+\end{tabularx}
+\caption{Variables por familia.}
+\end{table}
+
+Cada grupo se midió con y sin él en las mismas particiones, con LightGBM como sonda. La variación del kappa entre
+particiones es $0{,}0051$.
 
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{Yccl}
@@ -350,40 +379,101 @@ Quitar tres redundantes o ligadas al precio & $+0{,}0001$ & No & Se quitan\\ \bo
 \caption{Aporte de cada grupo de variables.}
 \end{table}
 
-\subsection{Comparación de modelos}
-Se comparan 18 variantes con los parámetros por defecto de cada librería: referencias simples, modelos
-lineales, bosques y tres algoritmos de boosting, en forma multinomial, ordinal y de regresión.
+\subsection{Torneo de modelos}
+\textbf{Protocolo.} Todas las variantes usan las mismas 50 variables, las mismas 5 particiones, los parámetros por
+defecto de cada librería, la misma calibración y la misma regla de revisión. Se comparan referencias simples, modelos
+lineales, bosques y tres algoritmos de boosting, en forma multinomial, ordinal y de regresión redondeada; la
+descripción vectorizada (TF-IDF y reducción a 40 componentes) se prueba en un modelo de cada familia.
+
+\textbf{Regla de selección, fijada antes.} Menor costo por 1.000 inmuebles entre las variantes con kappa a menos de
+$0{,}01$ del mejor. Pasan tres a optimización.
 
 \begin{table}[H]\centering\small
-\begin{tabular}{lcccc}
-\toprule \textbf{Variante} & \textbf{Costo por 1.000} & \textbf{Kappa} & \textbf{Acierto} & \textbf{ECE}\\ \midrule
-\textbf{CatBoost ordinal (elegido)} & $\mathbf{825\pm32}$ & \textbf{0,827} & 0,638 & 0,020\\
-LightGBM multinomial & $841\pm39$ & 0,812 & 0,624 & 0,013\\
-LightGBM ordinal & $846\pm31$ & 0,822 & 0,626 & 0,030\\
-CatBoost multinomial & $853\pm39$ & 0,819 & 0,624 & 0,019\\
-XGBoost ordinal & $881\pm48$ & 0,814 & 0,620 & 0,055\\
-LightGBM regresión redondeada & $908\pm23$ & 0,826 & 0,618 & 0,076\\
-Logística ordinal con texto & $939\pm17$ & 0,800 & 0,584 & 0,019\\
-Vecinos por ubicación (referencia) & $1.117\pm35$ & 0,712 & 0,532 & 0,063\\
-Clase más frecuente (referencia) & $3.073\pm44$ & 0,000 & 0,236 & 0,000\\ \bottomrule
+\begin{tabular}{rlcccc}
+\toprule \textbf{\#} & \textbf{Variante} & \textbf{Costo por 1.000} & \textbf{Kappa} & \textbf{Acierto} & \textbf{Ajuste (s)}\\ \midrule
+\textbf{1} & \textbf{CatBoost ordinal} & \textbf{825 $\pm$ 32} & \textbf{0,827} & \textbf{0,638} & \textbf{6,08}\\
+2 & LightGBM multinomial & 841 $\pm$ 39 & 0,812 & 0,624 & 0,95\\
+3 & LightGBM ordinal & 846 $\pm$ 31 & 0,822 & 0,626 & 0,80\\
+4 & CatBoost multinomial & 853 $\pm$ 39 & 0,819 & 0,624 & 4,48\\
+5 & Random forest & 860 $\pm$ 28 & 0,810 & 0,618 & 0,21\\
+6 & XGBoost multinomial & 880 $\pm$ 21 & 0,808 & 0,609 & 0,38\\
+7 & XGBoost ordinal & 881 $\pm$ 48 & 0,814 & 0,620 & 0,39\\
+8 & Extra trees & 889 $\pm$ 25 & 0,795 & 0,602 & 0,16\\
+9 & XGBoost ordinal + texto & 908 $\pm$ 34 & 0,811 & 0,600 & 0,75\\
+10 & LightGBM regresión redondeada & 908 $\pm$ 23 & 0,826 & 0,618 & 0,76\\
+11 & LightGBM regresión redondeada + texto & 928 $\pm$ 14 & 0,820 & 0,609 & 1,06\\
+12 & Logística ordinal + texto & 939 $\pm$ 17 & 0,800 & 0,584 & 0,04\\
+13 & Logística multinomial & 964 $\pm$ 24 & 0,788 & 0,571 & 0,04\\
+14 & Logística ordinal & 968 $\pm$ 28 & 0,791 & 0,574 & 0,03\\
+15 & Ridge redondeada + texto & 1.046 $\pm$ 23 & 0,783 & 0,550 & 0,02\\
+16 & Ridge redondeada & 1.075 $\pm$ 12 & 0,769 & 0,537 & 0,02\\
+17 & Vecinos por ubicación (referencia) & 1.117 $\pm$ 35 & 0,712 & 0,532 & 0,01\\
+18 & Clase más frecuente (referencia) & 3.073 $\pm$ 44 & 0,000 & 0,236 & 0,00\\
+\bottomrule
 \end{tabular}
-\caption{Modelos principales, validación cruzada (media $\pm$ desviación).}
+\caption{Las 18 variantes del torneo, validación cruzada (media $\pm$ desviación entre particiones). El tiempo es por partición.}
 \end{table}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.92\textwidth]{tournament_cost.png}
-\caption{Costo por 1.000 inmuebles de los modelos más baratos.}
+\includegraphics[width=0.9\textwidth]{tournament_cost.png}
+\caption{Costo de las variantes más baratas.}
 \end{figure}
 
 CatBoost ordinal es primero en costo, kappa y AUC. Se distingue del tercero y del cuarto (intervalos de la
-diferencia de costo $[4;38]$ y $[11;45]$), no con claridad del segundo ($[-2;35]$). La forma ordinal fue más
-barata que la multinomial en CatBoost, no en LightGBM ni en XGBoost.
+diferencia de costo $[4;38]$ y $[11;45]$), no con claridad del segundo ($[-2;35]$). La forma ordinal fue más barata
+que la multinomial en CatBoost, no en LightGBM ni en XGBoost. El texto ayudó a los modelos lineales y perjudicó a los
+de boosting.
+
+\subsection{Seguimiento de experimentos}
+Cada variante y cada ensayo quedan en MLflow con parámetros, métricas por partición, commit y huella de los datos, de
+modo que cualquier cifra se puede rastrear. El modelo vigente se marca con el alias \texttt{champion}.
+\begin{figure}[H]\centering
+\includegraphics[width=0.68\textwidth]{mlflow_torneo.png}
+\caption{MLflow local: métricas de las corridas del torneo.}
+\end{figure}
 
 \subsection{Optimización de hiperparámetros}
-Pasaron a optimización las tres variantes más baratas con kappa a menos de $0{,}01$ del mejor: 20 ensayos de
-Optuna cada una, con el costo como objetivo y registro en MLflow. En inmuebles reservados que la búsqueda no
-vio, ninguna mejora se sostuvo (CatBoost ordinal optimizado costó 28 más, intervalo de 0 a 57).
-\textbf{Se conservan los parámetros por defecto.}
+Las tres finalistas se optimizaron con Optuna (muestreo bayesiano TPE, semilla 42, 20 ensayos cada una, con el costo
+como objetivo). La búsqueda usó el 80\% del desarrollo y el 20\% restante quedó como \textbf{reserva} que no vio.
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule \textbf{Modelo} & \textbf{Espacio de búsqueda}\\ \midrule
+CatBoost & iteraciones 200--600; profundidad 4--8; tasa de aprendizaje 0,03--0,15; regularización L2 1--10\\
+LightGBM & árboles 150--600; tasa 0,02--0,15; hojas 8--64; mínimo por hoja 10--60; muestreo de filas 0,6--1 y de columnas 0,4--1; L2 0,001--10\\ \bottomrule
+\end{tabularx}
+\caption{Espacios de búsqueda.}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule \textbf{Finalista} & \textbf{Búsqueda} & \textbf{Por defecto} & \textbf{Optimizado} & \textbf{Dif. (IC 95\%)} & \textbf{¿Se adopta?}\\ \midrule
+CatBoost ordinal & 847 $\to$ 820 & 837 & 864 & $+28$ (0 a 57) & No\\
+LightGBM ordinal & 899 $\to$ 830 & 856 & 853 & $-3$ ($-38$ a 33) & No\\
+CatBoost multinomial & 863 $\to$ 849 & 824 & 857 & $+33$ ($-11$ a 77) & No\\ \bottomrule
+\end{tabular}
+\caption{Costo en la búsqueda (primer ensayo y mejor) y en la reserva. La mejora no se sostuvo.}
+\end{table}
+
+%=============================================================
+\section{Modelo final}
+\begin{keybox}
+\textbf{Ganó CatBoost ordinal con los parámetros por defecto.} La optimización no lo mejoró, ni a él ni a las otras
+dos finalistas, en inmuebles que la búsqueda no vio.
+\end{keybox}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule \textbf{Componente} & \textbf{Valor}\\ \midrule
+Estructura & Cuatro clasificadores CatBoost binarios (Frank y Hall), uno por corte entre rangos\\
+Variables & 50, construidas dentro del pipeline; sin texto vectorizado\\
+Parámetros & Por defecto de la librería (solo hilos, silencio y semilla 42)\\
+Calibración & Temperatura $1{,}150$, aprendida fuera de partición\\
+Entrenamiento & 7.992 inmuebles (80\%); artefacto de 1,9 MB\\
+Desempeño (validación cruzada) & Costo $825\pm32$; kappa $0{,}827$; acierto $0{,}638$; a un rango o menos $0{,}953$; ECE $0{,}020$\\
+Decisión & Revisar si el costo esperado de aceptar supera 1, hasta el 30\% del lote\\ \bottomrule
+\end{tabularx}
+\caption{Ficha del modelo entregado.}
+\end{table}
 
 %=============================================================
 \section{Validación}
@@ -422,14 +512,6 @@ el modelo. \textbf{No son una estimación independiente}; la cifra de referencia
 Se acierta el $64{,}4\%$, se falla por un rango el $32{,}1\%$ y por dos o más el $3{,}5\%$. El $71\%$ de estos
 errores grandes queda en revisión. Los tipos de inmueble distintos de la casa unifamiliar aciertan $48\%$,
 contra $65\%$ de esta.
-
-\subsection{Interpretación}
-\begin{figure}[H]\centering
-\includegraphics[width=0.72\textwidth]{shap_importance.png}
-\caption{Importancia de las variables (SHAP).}
-\end{figure}
-Lo que más pesa es la distancia al centro, el tamaño del lote y la interacción entre calificación escolar y
-baños. Son variables correlacionadas: la importancia describe al modelo, no las causas del precio.
 
 \subsection{Diagnóstico: un modelo o varios}
 Con los mismos 5 folds y el clustering ajustado dentro del entrenamiento de cada fold, el modelo global rinde distinto
@@ -471,19 +553,31 @@ anteriores a 1970 (acierto $0{,}522$ contra $0{,}665$) y en los lotes de tamaño
 unifamiliar tienen entre $48$ y $272$ casos y sus intervalos son anchos, así que no concluyen.
 
 %=============================================================
+\section{Interpretación}
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\textwidth]{shap_importance.png}
+\caption{Importancia de las variables (SHAP).}
+\end{figure}
+Lo que más pesa es la distancia al centro, el tamaño del lote y la interacción entre calificación escolar y
+baños. Son variables correlacionadas: la importancia describe al modelo, no las causas del precio.
+
+%=============================================================
 \section{Impacto en el negocio}
 \subsection{Comparación de políticas}
 \begin{table}[H]\centering\small
 \begin{tabular}{lcc}
 \toprule \textbf{Política} & \textbf{Desarrollo} & \textbf{Prueba}\\ \midrule
-Revisar todo & 1.000 & 1.000\\
+Revisar todo (supera la capacidad) & 1.000 & 1.000\\
+Revisar el 30\% al azar & 1.004 (975 a 1.032) & 946 (870 a 1.015)\\
 No revisar nada & 1.006 (964 a 1.045) & 923 (815 a 1.021)\\
 Revisar los de menor confianza & 855 (824 a 887) & 775 (699 a 849)\\
 \textbf{Revisar por costo esperado} & \textbf{830 (801 a 857)} & \textbf{759 (690 a 827)}\\ \bottomrule
 \end{tabular}
 \caption{Costo por 1.000 inmuebles de cada política, con intervalo del 95\%.}
 \end{table}
-La regla de costo esperado supera por poco a la de menor confianza, con intervalos que se solapan. La cifra de
+La referencia justa es revisar al azar la misma cantidad, porque revisar todo incumple el tope del 30\%. Frente a
+ella la regla baja el costo un 17\% y los intervalos no se solapan. A la regla de menor confianza la supera por poco,
+con intervalos que sí se solapan. La cifra de
 830 aplica el tope del $30\%$ una vez sobre todo el desarrollo; la de 825 lo aplica dentro de cada partición.
 
 \begin{figure}[H]\centering
@@ -492,17 +586,44 @@ La regla de costo esperado supera por poco a la de menor confianza, con interval
 \end{figure}
 
 \subsection{Valor}
+\begin{keybox}
+\textbf{El valor está en usar el modelo para elegir qué revisar.} Con la misma capacidad, elegir al azar cuesta
+$1.004$ por cada $1.000$ inmuebles y elegir con la regla cuesta $830$: un $17\%$ menos. Aceptar todas las
+estimaciones cuesta $1.006$.
+\end{keybox}
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccc}
 \toprule \textbf{Por cada 1.000 inmuebles} & \textbf{Revisar} & \textbf{Equivocarse} & \textbf{Total} & \textbf{Ahorro}\\ \midrule
-Revisar todo & 1.000 & 0 & 1.000 & 0\\
-No revisar nada & 0 & 1.006 & 1.006 & $-6$\\
-\textbf{Modelo y revisar el 30\%} & \textbf{300} & \textbf{530} & \textbf{830} & \textbf{170}\\ \bottomrule
+Revisar el 30\% al azar & 300 & 704 & 1.004 & 0\\
+No revisar nada & 0 & 1.006 & 1.006 & $-2$\\
+\textbf{Modelo y revisar el 30\%} & \textbf{300} & \textbf{530} & \textbf{830} & \textbf{174}\\ \bottomrule
 \end{tabular}
 \caption{Costo de revisar y costo de equivocarse (validación).}
 \end{table}
-A modo de ilustración, si una revisión costara \$20.000 COP (\textbf{cifra inventada}), el ahorro sería de unos
-\$3,4 millones por lote de 1.000 inmuebles, cerca de \$177 millones al año con un lote semanal.
+
+Con el mismo trabajo de revisión, los errores que quedan pasan de 704 a 530 unidades. El ahorro es \textbf{costo de
+errores evitado}, no menos horas de analista. En dinero depende de cuánto cueste una revisión, que es un
+\textbf{supuesto de negocio} y no un dato:
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lcc}
+\toprule \textbf{Costo supuesto de una revisión} & \textbf{Ahorro por lote de 1.000} & \textbf{Ahorro anual (52 lotes)}\\ \midrule
+\$20.000 COP & \$3,5 millones & \$181 millones\\
+\textbf{\$50.000 COP (escenario base)} & \textbf{\$8,7 millones} & \textbf{\$454 millones}\\
+\$100.000 COP & \$17,4 millones & \$907 millones\\ \bottomrule
+\end{tabular}
+\caption{Ahorro frente a revisar al azar la misma cantidad. Los errores se valoran según la matriz de costos.}
+\end{table}
+
+\paragraph{¿Por qué 1, 2 y 8?} Son supuestos. La idea que representan es que un error de un rango se corrige con
+poco impacto, el doble de una revisión, y que un error de dos o más rangos lleva a una decisión claramente
+equivocada, cuatro veces peor que el anterior. El análisis de sensibilidad multiplica estos costos por $0{,}5$ a $2$.
+
+\paragraph{¿Y si la revisión no siempre acierta?} Las cifras suponen que sí. Si la revisión corrige el error solo en
+una fracción $a$ de los casos, el ahorro frente a revisar al azar es aproximadamente $174\,a$: $157$ con $a=0{,}9$ y
+$140$ con $a=0{,}8$. La ventaja se reduce en proporción, pero no desaparece.
+
+La ventaja frente a revisar los de menor confianza es pequeña y no está demostrada.
 
 \subsection{Capacidad y sensibilidad}
 \begin{figure}[H]\centering
@@ -525,6 +646,18 @@ La auditoría acierta 10 puntos menos que los no revisados & Reajustar la regla 
 \caption{Marco de actuación.}
 \end{table}
 
+\subsection{Hoja de ruta}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lYl}
+\toprule \textbf{Etapa} & \textbf{Qué se hace y con qué criterio se avanza} & \textbf{Responsable}\\ \midrule
+1. Validar supuestos & Costo de revisar y de fallar, capacidad y si subestimar cuesta igual que sobrestimar & Negocio\\
+2. Piloto en sombra & Puntuar los lotes sin cambiar el proceso; comparar con precios reales & Ciencia de datos y análisis\\
+3. Activar la regla & Si el costo observado es menor que revisando al azar y la auditoría no muestra deterioro & Negocio\\
+4. Mejorar el modelo & Capturar área construida y precio exacto; reentrenar con fecha de corte & Ciencia de datos\\ \bottomrule
+\end{tabularx}
+\caption{Plan de adopción propuesto.}
+\end{table}
+
 %=============================================================
 \section{Operación y arquitectura}
 \subsection{Flujo ejecutado en local}
@@ -542,6 +675,17 @@ Reentrenamiento & Dataset, Training Job, evaluación contra el modelo vigente, a
 \end{tabularx}
 \caption{Flujos del diseño. El transformador de variables y el modelo se versionan juntos en el registro.}
 \end{table}
+
+El diagrama de la página siguiente muestra los tres flujos, las tablas que se guardan, los umbrales de alerta y el
+manejo de fallos. Es un diseño: el regreso de las revisiones, las vistas de consulta y los reintentos no están
+construidos.
+
+\begin{landscape}
+\thispagestyle{empty}
+\centering
+\includegraphics[width=\linewidth,height=0.92\textheight,keepaspectratio]{../../docs/architecture/aws_produccion.pdf}
+\captionof{figure}{Arquitectura batch propuesta.}
+\end{landscape}
 
 %=============================================================
 \section{Monitoreo}
@@ -589,16 +733,114 @@ cada cifra. Los datos no se publican.
 \end{itemize}
 
 \section{Conclusiones y recomendaciones}
-El rango de precio se puede estimar con un error casi siempre de un solo rango. Con los costos supuestos,
-usar el modelo y revisar el $30\%$ de mayor riesgo ahorra un $17\%$ frente a revisar todo, y ese valor depende
-de cuánto cueste revisar frente a equivocarse.
+\subsection{Qué se respondió}
+\begin{itemize}
+\item \textbf{Se puede estimar el rango} con un error casi siempre de un solo rango: 64\% exacto y 95\% a un rango o
+menos en validación cruzada.
+\item \textbf{Se puede decidir qué revisar.} Revisando el 30\% de mayor riesgo el costo baja un 17\% frente a revisar
+al azar la misma cantidad, y el 71\% de los errores grandes de la prueba quedó en revisión.
+\item \textbf{Un solo modelo es la mejor opción disponible.} No hay segmentos claros en la población y separar modelos
+no mejoró; en un grupo empeoró. El modelo único sí rinde peor en la vivienda más pequeña y antigua.
+\item \textbf{Más complejidad no ayudó.} Ni la optimización, ni el texto, ni los precios de vecinos mejoraron de forma
+demostrable.
+\item \textbf{El techo está en los datos.} La curva de aprendizaje se aplana y falta el área construida.
+\end{itemize}
+\subsection{Qué se recomienda}
+Adoptarlo como apoyo al analista, no como fijador de precios, con un piloto en sombra antes de cambiar el proceso. Los
+inmuebles del rango más barato y los construidos antes de 1970 merecen especial atención: es donde más se equivoca.
+\subsection{Qué no está demostrado}
+\begin{itemize}[nosep]
+\item Que la regla de costo esperado supere a la de menor confianza.
+\item El desempeño en datos futuros o en otros mercados.
+\item Los costos, la capacidad y que la revisión siempre acierte.
+\item Que la arquitectura funcione en la nube: no se ha desplegado.
+\end{itemize}
+\subsection{Siguientes pasos}
 \begin{enumerate}[nosep]
-\item Validar con negocio los costos, la capacidad y si subestimar cuesta lo mismo que sobrestimar.
-\item Capturar el precio exacto de venta, no solo el rango.
-\item Confirmar la regla con los primeros lotes con precio real y con la auditoría.
-\item Reentrenar con todos los datos y con una fecha de corte para validar en el tiempo.
-\item Desplegar por etapas: almacenamiento, inferencia y consulta.
+\item Negocio: confirmar los tres números que mueven la decisión (revisar, equivocarse y capacidad).
+\item Datos: capturar área construida, estado del inmueble, precio exacto y fecha.
+\item Ciencia de datos: piloto en sombra, auditoría del 5\% y reentrenamiento con fecha de corte.
 \end{enumerate}
+
+%=============================================================
+\appendix
+\section{Uso de los datos en cada decisión}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{Yl}
+\toprule \textbf{Decisión} & \textbf{Datos usados}\\ \midrule
+Exploración y segmentación & Desarrollo (80\%, 7.992)\\
+Variables y torneo de modelos & Desarrollo, 5 particiones\\
+Optimización de hiperparámetros & 80\% del desarrollo para buscar; 20\% como reserva\\
+Calibración y regla de revisión & Predicciones fuera de partición del desarrollo\\
+Diagnóstico y modelos por grupo & Desarrollo, mismas particiones\\
+Reporte final (no decide nada) & Prueba (10\%, 999), vista en una exploración inicial\\
+Operación, monitoreo y simulación & Producción simulada (10\%, 999)\\ \bottomrule
+\end{tabularx}
+\caption{Ninguna decisión usó la prueba ni la producción simulada.}
+\end{table}
+
+\section{Qué se probó y se descartó}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule \textbf{Idea} & \textbf{Resultado}\\ \midrule
+Precio medio de los 10 vecinos & Mejora dentro del ruido; añade riesgo de fuga\\
+Descripción vectorizada & Empeoró a los boosting\\
+Optimización con Optuna & No se sostuvo en la reserva\\
+Promediar cuatro modelos de boosting & $-11$ por 1.000 (intervalo $-24$ a 3): no concluyente y cuatro veces más complejo (exploración fuera de los notebooks)\\
+Elegir el rango de menor costo en lugar del más probable & Sin mejora (exploración fuera de los notebooks)\\
+Un modelo por grupo de la población & No mejora; en un grupo empeora\\ \bottomrule
+\end{tabularx}
+\caption{Alternativas evaluadas.}
+\end{table}
+
+\section{Ejemplo de salida}
+Tres inmuebles \textbf{inventados} puntuados como un lote, con un tope de una revisión:
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}
+\toprule \textbf{Campo} & \textbf{ejemplo-1} & \textbf{ejemplo-2} & \textbf{ejemplo-3}\\ \midrule
+\texttt{priceRange} & 450--650k & 450--650k & 650k o más\\
+\texttt{p\_0 … p\_4} & .03 .34 .19 .37 .08 & .03 .04 .35 .53 .05 & .01 .00 .00 .00 .99\\
+\texttt{confidence} & 0,37 & 0,53 & 0,99\\
+\texttt{expected\_cost} & 3,49 & 1,39 & 0,06\\
+\texttt{needs\_review} & \textbf{sí} & no & no\\ \bottomrule
+\end{tabular}
+\caption{El segundo supera el costo de revisar, pero queda fuera porque la capacidad se llena con el de mayor riesgo.}
+\end{table}
+
+\section{Diccionario de variables de entrada}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule \textbf{Columna} & \textbf{Descripción}\\ \midrule
+\texttt{uid} & Identificador del inmueble (no es predictor)\\
+\texttt{city}, \texttt{homeType} & Ciudad y tipo de inmueble\\
+\texttt{latitude}, \texttt{longitude} & Coordenadas\\
+\texttt{yearBuilt} & Año de construcción\\
+\texttt{lotSizeSqFt} & Tamaño del lote en pies cuadrados\\
+\texttt{numOfBathrooms}, \texttt{numOfBedrooms} & Baños y habitaciones\\
+\texttt{garageSpaces}, \texttt{numOfPatioAndPorchFeatures} & Garajes; patios y porches\\
+\texttt{hasSpa} & Indica si tiene spa\\
+\texttt{avgSchoolRating}, \texttt{MedianStudentsPerTeacher} & Entorno escolar\\
+\texttt{description} & Texto del anuncio, en inglés\\
+\texttt{priceRange} & Objetivo: rango de precio de venta (solo en entrenamiento)\\ \bottomrule
+\end{tabularx}
+\caption{Esquema de entrada.}
+\end{table}
+
+\section{Declaración de uso de IA generativa}
+Se usó IA generativa a lo largo del proyecto, dentro de un flujo de trabajo propio del autor (\emph{harness}) que está
+en construcción.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule \textbf{Herramienta} & \textbf{Tipo de uso}\\ \midrule
+Claude Code & Discusión del problema y del diseño, especificaciones, código, notebooks, informe, presentación, arquitectura y revisión\\
+Kiro CLI & Implementación de tareas especificadas: código, pruebas, notebooks e informes\\
+Spec Kit & Método de desarrollo guiado por especificaciones\\ \bottomrule
+\end{tabularx}
+\end{table}
+\textbf{Flujo.} El autor discute el problema y decide el enfoque; las decisiones se convierten en especificación, plan y
+tareas; agentes por fase (negocio, datos, preparación, torneo, evaluación y productización) las ejecutan; el autor
+revisa cada iteración y pide ajustes. \textbf{Controles:} las cifras salen de código ejecutado en el repositorio, hay
+pruebas automáticas y las referencias se verifican por resumen o ficha antes de citarlas.
 
 %=============================================================
 \addcontentsline{toc}{section}{Referencias}

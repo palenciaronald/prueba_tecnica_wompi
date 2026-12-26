@@ -76,10 +76,10 @@ def test_bootstrap_interval_contains_mean():
 def test_value_breakdown_by_hand():
     import pandas as pd
 
-    pol = pd.DataFrame({"politica": ["revisar todo", "regla"], "revisados": [1.0, 0.3], "costo_por_1000": [1000.0, 830.0]})
+    pol = pd.DataFrame({"politica": ["revisar al azar", "regla"], "revisados": [0.3, 0.3], "costo_por_1000": [1004.0, 830.0]})
     cfg = {**CFG, "money_example": {"review_cost_cop": 20000, "batch_size": 1000, "batches_per_year": 52}}
     out = value_breakdown(pol, cfg)
-    assert out["costo de revisar"].tolist() == pytest.approx([1000, 300])
-    assert out["costo de equivocarse"].tolist() == pytest.approx([0, 530])
-    assert out["ahorro vs. revisar todo"].tolist() == pytest.approx([0, 170])
-    assert out["ahorro al año (millones COP, ilustrativo)"].iloc[1] == pytest.approx(176.8)
+    assert out["costo de revisar"].tolist() == pytest.approx([300, 300])
+    assert out["costo de equivocarse"].tolist() == pytest.approx([704, 530])
+    assert out["ahorro vs. revisar al azar"].tolist() == pytest.approx([0, 174])
+    assert out["ahorro al año (millones COP, ilustrativo)"].iloc[1] == pytest.approx(180.96)

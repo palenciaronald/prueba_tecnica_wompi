@@ -24,7 +24,7 @@ decisión con la presentación. Todas las cifras salen de `reports/artifacts/` o
     diccionario de variables; reproducibilidad; declaración de uso de IA.
 
 ## Presentación (7 diapositivas y anexos)
-Colores: verde oscuro `#01845C` y verde claro `#AAEBA9`. Sin logos. Cada título es una conclusión.
+Colores: verde oscuro `#01845C` y verde claro `#AAEBA9`. Portada: la primera página del enunciado; sin otros logos. Cada título es una conclusión.
 1. No se trata de adivinar el precio, sino de decidir qué revisar.
 2. Equivocarse lejos cuesta mucho más que equivocarse cerca (ecuación del costo esperado, matriz y regla).
 3. La solución separa estimar de decidir.

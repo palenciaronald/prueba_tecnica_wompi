@@ -1,6 +1,6 @@
 {
-  "opened_at": "2026-12-26T02:31:52+00:00",
-  "frozen_decisions_hash": "0df64e7d0fc17a7e",
+  "opened_at": "2026-12-26T18:24:44+00:00",
+  "frozen_decisions_hash": "204aff1d9694b3a6",
   "variant": "catboost_ordinal|none",
   "n_test": 999,
   "test_status": "not clean: these rows were seen in an early exploration; nothing was selected with them",
@@ -69,6 +69,14 @@
       "ic_bajo": 801.17,
       "ic_alto": 856.61,
       "acierto_no_revisados": 0.701
+    },
+    {
+      "politica": "revisar al azar",
+      "revisados": 0.3,
+      "costo_por_1000": 1004.029,
+      "ic_bajo": 974.762,
+      "ic_alto": 1031.707,
+      "acierto_no_revisados": 0.638
     }
   ],
   "policies_test": [
@@ -103,6 +111,14 @@
       "ic_bajo": 689.665,
       "ic_alto": 826.852,
       "acierto_no_revisados": 0.715
+    },
+    {
+      "politica": "revisar al azar",
+      "revisados": 0.3,
+      "costo_por_1000": 946.046,
+      "ic_bajo": 870.335,
+      "ic_alto": 1014.715,
+      "acierto_no_revisados": 0.644
     }
   ],
   "sensitivity_rule_wins_share": 0.4666666666666667,

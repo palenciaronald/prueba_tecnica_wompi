@@ -36,7 +36,7 @@ def predict_frame(
     artifact: tuple | None = None,
 ) -> pd.DataFrame:
     """Validate ``df`` against the input schema and return one prediction row per ``uid``."""
-    validate_frame(df, with_target=False)
+    df = validate_frame(df, with_target=False)
     pipe, meta = artifact or load_artifact(model_dir)
     classes = load_config("data")["class_order"]
     scoring_date = str(scoring_date or date.today())
