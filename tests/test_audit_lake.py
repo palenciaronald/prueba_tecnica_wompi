@@ -111,10 +111,15 @@ def test_same_uid_in_several_batches_is_stored_and_crossed_by_the_last_scoring(t
         assert r.scoring_date == older.scoring_date.max()
 
 
-def test_simulation_alerts_only_on_the_injected_fault_and_names_an_action(trained):
+def test_simulation_alerts_only_on_the_injected_fault_and_names_an_action(tmp_path):
     from pricerange.monitoring.simulation import run_simulation
 
-    res = run_simulation(make_synthetic(2400, seed=12), model_dir=trained / "m", n_weeks=4, drift_week=3)
+    # The lot size must drive the price here; otherwise a wrong unit cannot hurt accuracy and the check below is noise.
+    heavy_lot = 1 / 1500
+    make_synthetic(600, seed=1, lot_weight=heavy_lot).to_csv(tmp_path / "train.csv", index=False)
+    assert main(["train", "--data", str(tmp_path / "train.csv"), "--model-dir", str(tmp_path / "m")]) == 0
+    sim = make_synthetic(2400, seed=12, lot_weight=heavy_lot)
+    res = run_simulation(sim, model_dir=tmp_path / "m", n_weeks=4, drift_week=3)
     weekly = {w["week"]: w for w in res["weekly"]}
     assert weekly[3]["simulated_drift"] and weekly[3]["alerts"] and weekly[3]["actions"]
     assert any("lotSizeSqFt" in a for a in weekly[3]["alerts"])

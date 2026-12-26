@@ -12,13 +12,13 @@ CITIES = ["austin", "pflugerville", "round rock", "manor"]
 HOME_TYPES = ["Single Family", "Condo", "Townhouse"]
 
 
-def make_synthetic(n: int = 300, seed: int = 0, with_target: bool = True) -> pd.DataFrame:
+def make_synthetic(n: int = 300, seed: int = 0, with_target: bool = True, lot_weight: float = 1 / 20000) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     classes = load_config("data")["class_order"]
     beds = rng.integers(1, 6, n)
     baths = np.clip(beds + rng.normal(0, 0.7, n), 1, 8).round(1)
     lot = rng.lognormal(8.8, 0.5, n)
-    score = beds * 1.0 + baths * 0.8 + lot / 20000 + rng.normal(0, 1.0, n)
+    score = beds * 1.0 + baths * 0.8 + lot * lot_weight + rng.normal(0, 1.0, n)
     ranks = pd.qcut(score, 5, labels=False)
     desc = [
         f"Nice home with {b} bedrooms. Listed at $" + f"{300000 + 50000 * int(r):,}" + " today."

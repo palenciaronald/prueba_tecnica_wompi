@@ -8,7 +8,7 @@ El precio real llega semanas después.
 
 El objetivo `priceRange` tiene 5 rangos ordenados, de `0-250000` a `650000+`. La solución tiene dos partes:
 
-1. **Un modelo** que estima el rango de cada inmueble con probabilidades calibradas. Es XGBoost ordinal (Frank y Hall) con 50 variables
+1. **Un modelo** que estima el rango de cada inmueble con probabilidades calibradas. Es CatBoost ordinal (Frank y Hall) con 50 variables
    y los parámetros por defecto de la librería, elegido en un torneo de 18 variantes.
 2. **Una regla de revisión.** Se revisa un inmueble cuando el costo esperado de aceptar la estimación supera el costo de revisarlo, hasta
    el 30% del lote. Además, el 5% de los no revisados se audita al azar.
@@ -18,13 +18,25 @@ cuesta 1, fallar por un rango 2 y fallar por dos o más 8. El kappa cuadrático 
 
 | Métrica | Validación cruzada (5 folds, 80%) | Prueba (10%, no limpia) |
 |---|---|---|
-| Costo por 1.000 inmuebles (revisar todo = 1.000) | 822 | 801 |
-| Kappa cuadrático | 0,824 | 0,836 (IC 95% 0,810 a 0,861) |
-| Acierto | 63,4% | 64,5% |
-| Acierto ±1 rango | 95,1% | 96,1% |
-| ECE (calibración) | 0,014 | 0,028 |
+| Costo por 1.000 inmuebles (revisar todo = 1.000) | 825 | 759 |
+| Kappa cuadrático | 0,827 | 0,834 (IC 95% 0,807 a 0,861) |
+| Acierto | 63,8% | 64,4% |
+| Acierto ±1 rango | 95,3% | 96,5% |
+| ECE (calibración) | 0,020 | 0,028 |
 
-La cifra de 822 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 817 aplica el mismo tope una sola vez sobre todo el 80% de desarrollo (es la de las políticas).
+**Cuánto cuesta equivocarse y cuánto se ahorra**
+
+| Por cada 1.000 inmuebles (validación) | Revisar | Equivocarse | Total | Ahorro frente a revisar todo |
+|---|---|---|---|---|
+| Revisar todo | 1.000 | 0 | 1.000 | 0 |
+| No revisar nada | 0 | 1.006 | 1.006 | −6 |
+| **Modelo + revisar el 30%** | **300** | **530** | **830** | **170** |
+
+A modo de ilustración, si una revisión costara $20.000 COP (**cifra inventada**), el ahorro serían unos $3,4 millones por lote de 1.000
+inmuebles, cerca de $177 millones al año.
+
+La cifra de 825 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 830 aplica el mismo tope una sola
+vez sobre todo el 80% de desarrollo (es la de las políticas).
 
 Las filas de prueba ya se vieron en la iteración 1. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
 nada. Más detalle en `reports/technical_report.md`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
@@ -164,14 +176,14 @@ de la iteración 2.
 
 - **La prueba no es limpia.** El 20% se observó en la iteración 1. Su cifra se reporta, pero las decisiones se tomaron con validación
   cruzada y con una reserva interna (notebook 06).
-- **La regla de costo no se distingue de la de confianza en la prueba** (801 contra 804 por 1.000). Sí gana en validación cruzada (817
-  contra 865).
-- **Los costos y la capacidad son supuestos.** La regla gana en 56 de 75 escenarios de sensibilidad. Pierde si revisar es muy barato o si
-  los errores cuestan el doble sin capacidad suficiente.
+- **La regla de costo no se distingue de la de confianza.** En validación gana por poco (830 contra 855 por 1.000) y en la prueba también
+  (759 contra 775), con intervalos que se solapan.
+- **Los costos y la capacidad son supuestos.** De 75 escenarios, la regla gana claramente en 30, empata en 25 y pierde en 20 (sobre todo
+  si revisar es muy barato o los errores cuestan el doble sin capacidad suficiente).
 - **No hay fechas.** La partición no es temporal y la deriva del monitoreo es simulada (rotulada así), no observada.
 - **El 99% es de Austin y el 94% son casas unifamiliares.** Otros tipos de inmueble aciertan 0,48 contra 0,65, y el modelo no generaliza a
   otros mercados.
-- **Los extremos se confunden con sus vecinos.** El recall del rango más barato es 0,50.
+- **Los extremos se confunden con sus vecinos.** El recall del rango más barato es 0,48.
 - **Afinar no ayudó.** Optuna no mejoró sobre los parámetros por defecto en inmuebles reservados. El precio de los vecinos tampoco superó
   la variación entre folds.
 - **Lo que no se probó:** los workflows en GitHub, el despliegue en AWS (nada está desplegado) y la interfaz fuera de local.

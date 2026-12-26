@@ -1,34 +1,34 @@
 # Presentación (5 láminas, una idea y una figura cada una)
 
 ---
-## Revisar el 30% correcto ahorra un 20% frente a revisarlo todo
+## Usar el modelo ahorra un 17% frente a revisar todo
 figure: figures/policy_costs.png
-- Cada semana: ¿qué inmuebles se revisan en detalle y cuáles se gestionan con la estimación?
-- Se revisa cuando aceptar la estimación costaría más que revisar.
-- Por 1.000 inmuebles: 817 en validación (gráfica) y 801 en prueba; revisar todo cuesta 1.000.
-- Costos supuestos (revisar = 1; fallar 1 rango = 2; fallar 2 o más = 8): validar con negocio.
+- Por 1.000 inmuebles: 530 en errores y 300 en revisión, 830 en total.
+- Revisar todo cuesta 1.000: se ahorran 170.
+- Ilustración: a $20.000 por revisión, unos $177 millones al año.
+- Los costos y esa cifra son supuestos: validar con negocio.
 
 ---
-## El modelo se eligió por lo que cuesta, no por su puntaje técnico
+## El modelo se eligió por lo que cuesta equivocarse
 figure: figures/tournament_cost.png
-- 18 modelos con los mismos datos y la misma validación.
-- Gana XGBoost ordinal: 822 por 1.000.
-- El modelo anterior tenía mejor puntaje técnico pero costaba 897.
+- 18 modelos, mismos datos, parámetros por defecto.
+- Gana CatBoost ordinal: 825 por 1.000; también el mejor en kappa.
+- El modelo anterior costaba 908 con casi el mismo kappa.
 - Afinar parámetros no mejoró en datos que la búsqueda no vio.
 
 ---
 ## Acierta el rango exacto 2 de cada 3 veces y casi nunca falla por más de uno
 figure: figures/confusion_matrix.png
 - Prueba: 64% exacto, 32% a un rango, 4% a dos o más.
-- Más de la mitad de los errores grandes cae en la revisión.
+- 7 de cada 10 errores grandes caen en la revisión.
 - Lo que no se revisa acierta 72%.
 - Prueba ya vista en la iteración 1: cifra de referencia, no limpia.
 
 ---
-## Revisar más del 30% casi no ahorra; revisar menos sale caro
+## Cuánto revisar depende de lo que cueste revisar
 figure: figures/cost_vs_capacity.png
-- 10% revisado: 919 por 1.000. 30%: 817. 50%: 811.
-- La regla gana en 56 de 75 escenarios de costos.
+- 10% revisado: 910 por 1.000. 30%: 830. 50%: 794.
+- De 75 escenarios: gana en 30, empata en 25, pierde en 20.
 - Si revisar es muy barato, conviene revisarlo todo.
 - Decisión de negocio: el costo real de revisar y de fallar.
 
@@ -37,5 +37,5 @@ figure: figures/cost_vs_capacity.png
 figure: figures/monitoring_simulation.png
 - Simulación: un lote llega en m² en vez de pies².
 - La alarma suena al puntuar ese lote y en ningún otro.
-- Semanas después, ese lote acierta 43% contra 63% a 67% de los demás.
+- Semanas después, ese lote acierta 40% contra 61% a 70% de los demás.
 - Una muestra al azar del 5% mide lo no revisado; reentrenar pide aprobación.

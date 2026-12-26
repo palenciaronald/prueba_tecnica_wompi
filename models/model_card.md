@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Versión | 0.1.0-20261226 (registro: versión 1, alias `champion`) |
-| Fecha de entrenamiento | 2026-12-26 · commit `7b69b1b` (con cambios sin confirmar) · semilla 42 |
+| Fecha de entrenamiento | 2026-12-26 · commit `7a4f41b` · semilla 42 |
 | Modelo | `catboost_ordinal` sin texto: clasificación ordinal (Frank y Hall) con árboles de boosting, parámetros por defecto de la librería |
 | Calibración | Temperatura 1.150, aprendida con predicciones fuera de fold |
 | Variables | 50 (grupos base, ratios, geo, categories, signals); `uid` no es predictor |

@@ -157,5 +157,11 @@ def value_breakdown(policies: pd.DataFrame, cfg: dict | None = None) -> pd.DataF
     saving = per * cfg["review_cost"] - total
     units = money["review_cost_cop"] / cfg["review_cost"]
     yearly = saving * money["batch_size"] / per * money["batches_per_year"] * units / 1e6
-    return pd.DataFrame({"politica": policies["politica"], "costo de revisar": review, "costo de equivocarse": total - review,
-                         "costo total": total, "ahorro vs. revisar todo": saving, "ahorro al año (millones COP, ilustrativo)": yearly})
+    return pd.DataFrame({
+        "politica": policies["politica"],
+        "costo de revisar": review,
+        "costo de equivocarse": total - review,
+        "costo total": total,
+        "ahorro vs. revisar todo": saving,
+        "ahorro al año (millones COP, ilustrativo)": yearly,
+    })

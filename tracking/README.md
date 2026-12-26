@@ -14,10 +14,10 @@ métricas por fold, el costo de negocio, el commit y una huella de los datos (un
 
 ```bash
 uv sync --group tracking
-uv run mlflow ui --backend-store-uri sqlite:///tracking/mlflow.db
+uv run mlflow ui --backend-store-uri sqlite:///tracking/mlflow.db --port 5001
 ```
 
-Se abre en <http://127.0.0.1:5000>. Experimentos: `pricerange-torneo` (modelos con parámetros por defecto),
+Se abre en <http://127.0.0.1:5001>, sin usuario ni contraseña. Experimentos: `pricerange-torneo` (modelos con parámetros por defecto),
 `pricerange-optimizacion` (Optuna, con un ensayo anidado por intento) y el modelo registrado `pricerange` con el alias `champion`.
 
 ## Para regenerarlo

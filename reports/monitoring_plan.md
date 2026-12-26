@@ -43,8 +43,8 @@ Lotes de menos de 30 inmuebles o de menos de 30 precios cruzados se marcan como 
 `reports/monitoring_simulation.md` corre cuatro lotes semanales de la producción simulada (999 inmuebles; 111 llegan de nuevo como
 actualizados). En la semana 3 se inyecta a propósito una falla rotulada como simulada (el lote llega en m² en lugar de pies²):
 
-- Al puntuar: solo la semana 3 alerta (PSI de predicciones 0,468 y CSI de `lotSizeSqFt` 6,680); las otras tienen PSI de 0,009 a 0,014.
-- Con todos los precios: la semana 3 acierta 43,2% contra 63% a 67% de las demás, y su costo por 1.000 sube a 1.227 contra 728 a 793.
+- Al puntuar: solo la semana 3 alerta (PSI de predicciones 0,406 y CSI de `lotSizeSqFt` 6,680); las otras tienen PSI de 0,007 a 0,015.
+- Con todos los precios: la semana 3 acierta 40,3% contra 61% a 70% de las demás, y su costo por 1.000 sube a 1.440 contra 696 a 826.
 - El mismo flujo corre en el DAG `score_weekly` (cuatro corridas con `airflow dags test`, todas en `success`).
 
 Pruebas automáticas: `tests/test_monitoring.py`, `tests/test_audit_lake.py` y `tests/test_pipeline.py`.

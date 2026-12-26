@@ -1,6 +1,6 @@
 {
-  "opened_at": "2026-12-26T02:13:49+00:00",
-  "frozen_decisions_hash": "538a055bd1e5ac05",
+  "opened_at": "2026-12-26T02:18:49+00:00",
+  "frozen_decisions_hash": "135695f8efaac707",
   "variant": "catboost_ordinal|none",
   "n_test": 999,
   "test_status": "not clean: these rows were observed in iteration 1; nothing was selected with them",

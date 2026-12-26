@@ -9,20 +9,22 @@ Cada semana llega un lote de inmuebles. Para cada uno, el modelo estima su rango
 basta con la estimación o conviene una revisión detallada. La regla revisa un inmueble cuando el costo esperado de aceptar la estimación
 supera el de revisarlo, hasta el 30% del lote.
 
-- **Qué cuesta.** Con los costos supuestos, la política cuesta **817 por 1.000 inmuebles** en validación cruzada y **801** en la prueba.
-  Revisar todo cuesta 1.000 y no revisar nada, 1.023 (validación) y 945 (prueba). El ahorro frente a revisar todo es de 199 por 1.000 en
-  la prueba (intervalo del 95%: 127 a 274).
-- **Qué tan bien estima.** Kappa cuadrático 0,824 en validación y 0,836 en la prueba (0,810 a 0,861). Acierta el rango exacto en el
-  64% de los casos y a un rango o menos en el 96%. Los inmuebles que no se revisan aciertan 71,5% en la prueba.
-- **Qué cambió frente a la iteración 1.** El modelo se elige por costo, no por kappa. El ganador es XGBoost ordinal con probabilidades
-  calibradas. El modelo anterior (LightGBM de regresión redondeada) tenía el mejor kappa pero quedaba décimo por costo.
-- **Qué no está probado.** En la prueba, la regla de costo (801) no se distingue de la regla de confianza de la iteración 1 (804). Y la
-  prueba **no es limpia**: esas filas ya se vieron en la iteración 1. No se usó para elegir nada.
-- **Qué debe decidir negocio.** El costo real de una revisión frente al de un error, y la capacidad de revisión. Si revisar cuesta la
-  mitad de lo supuesto, revisar todo pasa a ser lo más barato. Si los errores cuestan el doble, hace falta revisar más de la mitad del lote.
+- **Qué cuesta equivocarse.** Por cada 1.000 inmuebles se gastan 530 en errores no revisados y 300 en revisión: **830 en total** en
+  validación cruzada (759 en la prueba).
+- **Cuánto vale.** Frente a revisar todo (1.000) se ahorran **170 por cada 1.000** en validación (241 en la prueba, intervalo del 95%: 173
+  a 310). No revisar nada cuesta 1.006.
+- **Qué tan bien estima.** Kappa cuadrático 0,827 en validación y 0,834 en la prueba (0,807 a 0,861). Acierta el rango exacto en el 64% de
+  los casos y a un rango o menos en el 96%. Los inmuebles que no se revisan aciertan 71,5% en la prueba.
+- **Qué cambió frente a la iteración 1.** El modelo se elige por costo de negocio. Gana CatBoost ordinal, que además tiene el mejor kappa y
+  AUC. El modelo anterior (LightGBM de regresión redondeada) casi iguala su kappa pero cuesta 83 más por cada 1.000.
+- **Qué no está probado.** La regla de costo apenas supera a la regla de confianza de la iteración 1 (759 contra 775 en la prueba, con
+  intervalos que se solapan). Y la prueba **no es limpia**: esas filas ya se vieron en la iteración 1.
+- **Qué debe decidir negocio.** El costo real de una revisión frente al de un error, y la capacidad de revisión. La regla solo aporta en una
+  franja: con revisión muy barata conviene revisar todo y con revisión cara conviene no revisar.
 - **Recomendación principal:** capturar el precio exacto de venta, no solo el rango. Permitiría una regresión directa y umbrales a medida.
 
-Sobre las cifras de validación: la cifra de 822 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 817 aplica el mismo tope una sola vez sobre todo el 80% de desarrollo (es la de las políticas).
+Sobre las cifras de validación: la de 825 aplica el tope del 30% dentro de cada fold y promedia los 5 (es la del torneo); la de 830 aplica
+el mismo tope una sola vez sobre todo el 80% de desarrollo (es la de las políticas).
 
 ## 1. Datos y partición
 
@@ -33,16 +35,17 @@ las descripciones cambia) y los valores imposibles se rechazan con el nombre de 
 
 ## 2. Variables
 
-De 14 predictoras crudas salen 50 variables. Cada grupo se midió con y sin él en los mismos folds (notebook 04). La variación del kappa
-entre folds es 0,0039.
+De 14 predictoras crudas salen 50 variables. Cada grupo se midió con y sin él en los mismos folds (notebook 04). 
 
 | Cambio | Δ kappa | ¿Supera la variación? | Decisión |
 |---|---|---|---|
-| Quitar las originales (`base`) | −0,0092 | Sí | Se quedan |
-| Quitar las geográficas | −0,0081 | Sí | Se quedan |
-| Quitar ratios / categorías / señales de texto | −0,0004 / −0,0029 / +0,0022 | No | Se quedan (sin evidencia para quitarlas) |
-| Agregar el precio medio de los 10 vecinos (ajustado por fold, sin fuga) | +0,0039 | No | No se adopta |
-| Quitar `home_age`, `log_lot`, `kw_priceamt` | +0,0014 | No | Se quitan: redundantes o rastro del precio |
+| Quitar las originales (`base`) | −0,0141 | Sí | Se quedan |
+| Quitar las geográficas | −0,0061 | Sí | Se quedan |
+| Quitar ratios / categorías / señales de texto | −0,0010 / −0,0024 / −0,0022 | No | Se quedan (sin evidencia para quitarlas) |
+| Agregar el precio medio de los 10 vecinos (ajustado por fold, sin fuga) | +0,0038 | No | No se adopta |
+| Quitar `home_age`, `log_lot`, `kw_priceamt` | +0,0001 | No | Se quitan: redundantes o rastro del precio |
+
+La variación del kappa entre folds en este experimento es 0,0051.
 
 ## 3. Torneo y selección
 
@@ -53,46 +56,49 @@ entre las de kappa al menos igual al mejor menos 0,01.
 
 | Variante | Costo por 1.000 | Kappa | Acierto | ECE calibrado |
 |---|---|---|---|---|
-| **XGBoost ordinal (elegido)** | **822 ± 17** | 0,824 | 0,634 | 0,016 |
-| CatBoost ordinal | 826 ± 21 | 0,824 | 0,633 | 0,024 |
-| XGBoost multinomial | 835 ± 26 | 0,819 | 0,628 | 0,014 |
-| LightGBM ordinal | 840 ± 22 | 0,821 | 0,630 | 0,026 |
-| LightGBM regresión redondeada (iteración 1) | 897 ± 30 | **0,829** | 0,621 | 0,074 |
+| **CatBoost ordinal (elegido)** | **825 ± 32** | **0,827** | 0,638 | 0,020 |
+| LightGBM multinomial | 841 ± 39 | 0,812 | 0,624 | 0,013 |
+| LightGBM ordinal | 846 ± 31 | 0,822 | 0,626 | 0,030 |
+| CatBoost multinomial | 853 ± 39 | 0,819 | 0,624 | 0,019 |
+| XGBoost ordinal | 881 ± 48 | 0,814 | 0,620 | 0,055 |
+| LightGBM regresión redondeada (iteración 1) | 908 ± 23 | 0,826 | 0,618 | 0,076 |
 | Logística ordinal con texto | 939 ± 17 | 0,800 | 0,584 | 0,019 |
-| Vecinos por ubicación (referencia) | 1.171 ± 56 | 0,718 | 0,533 | 0,180 |
+| Vecinos por ubicación (referencia) | 1.117 ± 35 | 0,712 | 0,532 | 0,063 |
 | Clase más frecuente (referencia) | 3.073 ± 44 | 0,000 | 0,236 | 0,000 |
 
-- El ranking por costo se parece al del AUC (correlación de rangos 0,95) y poco al del kappa (0,68). El costo premia probabilidades que
-  ordenen bien, y eso explica la caída del modelo de la iteración 1: sus probabilidades eran una normal alrededor del valor predicho.
-- Entre los cuatro primeros no hay diferencias reales: todos los intervalos de la diferencia de costo incluyen el cero.
+- Todos corren con los **parámetros por defecto de cada librería** (más la semilla).
+- El ranking por costo se parece al del AUC (correlación de rangos 0,91) y menos al del kappa (0,72). CatBoost ordinal es primero en los tres.
+- El ganador se distingue del tercero y del cuarto (intervalos de la diferencia [4; 38] y [11; 45]), no con claridad del segundo ([−2; 35]).
 - **Optimización (notebook 06).** Hubo 20 ensayos de Optuna por finalista, con el costo como objetivo. En inmuebles reservados que la
-  búsqueda no vio, ninguna mejora se distinguió del ruido (por ejemplo, XGBoost optimizado costó 20 más, con intervalo de −13 a 58). Se
-  conservan los parámetros por defecto.
+  búsqueda no vio, ninguna mejora se sostuvo (CatBoost ordinal optimizado costó 28 más, con intervalo de −0 a 57). Se conservan los
+  parámetros por defecto.
 
 ## 4. Calibración y prueba
 
-Las probabilidades del modelo eran algo demasiado seguras. Una temperatura de 1,236, aprendida con predicciones fuera de fold, baja el ECE
-de 0,041 a 0,016 (criterio < 0,05). Las decisiones se congelaron en `reports/artifacts/frozen_decisions.json` antes de abrir la prueba.
+Las probabilidades del modelo eran algo demasiado seguras. Una temperatura de 1,150, aprendida con predicciones fuera de fold, baja el ECE
+de 0,023 a 0,020 (criterio < 0,05). Las decisiones se congelaron en `reports/artifacts/frozen_decisions.json` antes de abrir la prueba.
 
 ![Calibración](figures/calibration.png)
 
 | Métrica | Validación cruzada | Prueba (10%, no limpia) |
 |---|---|---|
-| Kappa cuadrático | 0,824 | 0,836 (0,810 a 0,861) |
-| Acierto | 0,634 | 0,645 (0,617 a 0,676) |
-| Acierto ±1 rango | 0,951 | 0,961 |
-| Error medio en rangos | 0,424 | 0,405 |
-| ECE | 0,014 | 0,028 |
-| Costo por 1.000 | 822 | 801 |
-| Recall por rango | | 0,50 / 0,67 / 0,58 / 0,64 / 0,81 |
+| Kappa cuadrático | 0,827 | 0,834 (0,807 a 0,861) |
+| Acierto | 0,638 | 0,644 (0,615 a 0,675) |
+| Acierto ±1 rango | 0,953 | 0,965 |
+| Error medio en rangos | 0,418 | 0,404 |
+| ECE | 0,020 | 0,028 |
+| Costo por 1.000 | 825 | 759 |
+| Recall por rango | | 0,48 / 0,68 / 0,59 / 0,63 / 0,79 |
+
+La prueba se volvió a abrir al corregir los parámetros del torneo; la cifra que se defiende es la de validación cruzada.
 
 ![Matriz de confusión](figures/confusion_matrix.png)
 
-- El 64,5% de los inmuebles se acierta, el 31,6% falla por un rango y el 3,9% por dos o más. De esos errores grandes, el 56% queda en
+- El 64,4% de los inmuebles se acierta, el 32,1% falla por un rango y el 3,5% por dos o más. De esos errores grandes, el 71% queda en
   revisión.
 - Otros tipos de inmueble (6% del total) aciertan 0,48 contra 0,65 de las casas unifamiliares.
-- Lo que más pesa en el modelo (SHAP, con muestra de desarrollo) es la distancia al centro, la interacción calificación escolar × baños y
-  el tamaño del lote. Son variables correlacionadas: la importancia describe al modelo, no causa el precio.
+- Lo que más pesa en el modelo (SHAP, con muestra de desarrollo) es la distancia al centro, el tamaño del lote y la interacción calificación
+  escolar × baños. Son variables correlacionadas: la importancia describe al modelo, no causa el precio.
 
 ## 5. Impacto en el negocio y marco de actuación
 
@@ -102,15 +108,27 @@ de 0,041 a 0,016 (criterio < 0,05). Las decisiones se congelaron en `reports/art
 | Política | Desarrollo (fuera de fold) | Prueba |
 |---|---|---|
 | Revisar todo | 1.000 | 1.000 |
-| No revisar nada | 1.023 (982 a 1.062) | 945 (839 a 1.053) |
-| Regla de la iteración 1 (menor confianza) | 865 (832 a 895) | 804 (718 a 883) |
-| **Regla de costo esperado** | **817 (789 a 844)** | **801 (726 a 873)** |
+| No revisar nada | 1.006 (964 a 1.045) | 923 (815 a 1.021) |
+| Regla de la iteración 1 (menor confianza) | 855 (824 a 887) | 775 (699 a 849) |
+| **Regla de costo esperado** | **830 (801 a 857)** | **759 (690 a 827)** |
 
-- La capacidad del 30% está en el codo de la curva. Con 10% el costo sube a 919; con 50% apenas baja a 811.
-- **Sensibilidad.** La regla gana en 56 de 75 combinaciones de costo de revisión (0,5 a 3), capacidad (10% a 100%) y escala del error
-  (×0,5 a ×2).
-- **Muestra de auditoría.** El 5% de los no revisados, elegido al azar, se revisa igual. Mide el desempeño sin el sesgo de la revisión y su
-  costo entra en la métrica.
+### Cuánto cuesta equivocarse, cuánto revisar y cuánto se ahorra
+
+| Por cada 1.000 inmuebles (validación) | Revisar | Equivocarse | Total | Ahorro frente a revisar todo |
+|---|---|---|---|---|
+| Revisar todo | 1.000 | 0 | 1.000 | 0 |
+| No revisar nada | 0 | 1.006 | 1.006 | −6 |
+| **Modelo + revisar el 30%** | **300** | **530** | **830** | **170** |
+
+A modo de ilustración, si una revisión costara $20.000 COP (**cifra inventada**), el ahorro serían unos $3,4 millones por lote de 1.000
+inmuebles, cerca de $177 millones al año.
+
+- **Capacidad.** Con 10% el costo es 910; con 30%, 830; con 50%, 794. Pasar de 30% a 50% ahorraría 36 por cada 1.000: conviene preguntar a
+  negocio si puede revisar más.
+- **Sensibilidad.** De 75 combinaciones de costo de revisión (0,5 a 3), capacidad (10% a 100%) y escala del error (×0,5 a ×2), la regla gana
+  claramente en 30, empata en 25 (diferencia de 2 o menos) y pierde en 20.
+- **Muestra de auditoría.** El 5% de los no revisados, elegido al azar, se revisa igual. Mide el desempeño sin el sesgo de la revisión; suma
+  unos 5 por cada 1.000 al costo.
 
 | Situación | Acción |
 |---|---|
@@ -135,8 +153,8 @@ El DAG `score_weekly` corrió cuatro semanas con `airflow dags test`, todas con 
 de promover. Todos los ensayos quedaron en MLflow local y el modelo vigente tiene el alias `champion`.
 
 **Simulación de monitoreo** (`reports/monitoring_simulation.md`, rotulada como simulada). En la semana 3 se inyectó una falla: el lote
-llega en m² en lugar de pies². Solo esa semana alertó al puntuar (PSI 0,468; CSI del lote 6,68). Cuando llegaron los precios, esa semana
-acertó 43,2% contra 63% a 67% de las demás.
+llega en m² en lugar de pies². Solo esa semana alertó al puntuar (PSI 0,406; CSI del lote 6,68). Cuando llegaron los precios, esa semana
+acertó 40,3% contra 61% a 70% de las demás.
 
 ![Simulación](figures/monitoring_simulation.png)
 
@@ -155,7 +173,7 @@ Ver `docs/literature.md` (solo referencias con el abstract leído):
 
 ## 8. Limitaciones
 
-- La prueba no es limpia, y la ventaja de la regla de costo sobre la de confianza no se confirma en ella.
+- La prueba no es limpia, y la ventaja de la regla de costo sobre la de confianza es pequeña y no está demostrada.
 - Sin fechas no hay validación temporal, y la deriva de la simulación es inyectada, no observada.
 - Casi todo es Austin y casas unifamiliares: el modelo no generaliza a otros mercados.
 - Costos, capacidad y el supuesto de que la revisión acierta no están validados con negocio.
