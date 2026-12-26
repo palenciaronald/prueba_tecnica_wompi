@@ -1,0 +1,20 @@
+name: pricerange_lake
+version: "1.0.0"
+config-version: 2
+profile: pricerange_lake
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  pricerange_lake:
+    staging:
+      +materialized: external
+    marts:
+      +materialized: table
+
+# dbt does ingestion QUALITY CHECKS and CURATION of results. It never computes model features: those live in
+# src/pricerange/features and are shared by training and inference.
+vars:
+  lake_dir: "{{ env_var('LAKE_DIR', '../../lake') }}"

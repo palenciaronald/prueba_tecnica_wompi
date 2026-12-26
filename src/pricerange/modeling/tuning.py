@@ -8,15 +8,11 @@ from collections.abc import Callable
 import numpy as np
 import optuna
 import pandas as pd
-from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
-from sklearn.linear_model import Ridge
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 from pricerange.config import load_config
 from pricerange.features import FeatureBuilder
 from pricerange.modeling.ordinal import OrdinalClassifier, RoundedRegressor
-from pricerange.modeling.registry import SEED, Candidate, _cat, _lgbm, _lgbm_reg, _logreg, _xgb
+from pricerange.modeling.registry import SEED, Candidate, _cat, _et, _lgbm, _lgbm_reg, _logreg, _rf, _ridge, _xgb
 from pricerange.modeling.tournament import FoldCache, evaluate_variant
 
 optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -80,15 +76,15 @@ def factory_with(name: str, p: dict) -> Callable[[], object]:
     if name == "catboost_ordinal":
         return lambda: OrdinalClassifier(_cat(**p))
     if name == "rf_multinomial":
-        return lambda: RandomForestClassifier(min_samples_split=2, n_jobs=4, random_state=SEED, **p)
+        return lambda: _rf(**p)
     if name == "extratrees_multinomial":
-        return lambda: ExtraTreesClassifier(n_jobs=4, random_state=SEED, **p)
+        return lambda: _et(**p)
     if name == "logreg_multinomial":
         return lambda: _logreg(**p)
     if name == "logreg_ordinal":
         return lambda: OrdinalClassifier(_logreg(**p))
     if name == "ridge_rounded":
-        return lambda: RoundedRegressor(make_pipeline(StandardScaler(), Ridge(**p)))
+        return lambda: RoundedRegressor(_ridge(**p))
     raise KeyError(name)
 
 
@@ -114,18 +110,45 @@ def ablate_groups(X: pd.DataFrame, y, folds, cand: Candidate, text: str, factory
     """Drop one feature group at a time (and the text block) and report the change in mean CV QWK."""
     y = np.asarray(y)
     rows = []
-    base_cache = FoldCache.build(X, folds, (text,))
+    base_cache = FoldCache.build(X, folds, (text,), y=y)
     base, _ = evaluate_variant(cand, text, base_cache, y, folds, factory=factory)
     rows.append({"configuration": "all groups", "qwk": base.qwk.mean(), "qwk_std": base.qwk.std(ddof=1)})
-    for g in FeatureBuilder.ALL_GROUPS:
-        groups = tuple(x for x in FeatureBuilder.ALL_GROUPS if x != g)
-        cache = FoldCache.build(X, folds, (text,), groups=groups)
+    current = FeatureBuilder().groups_
+    for g in current:
+        groups = tuple(x for x in current if x != g)
+        cache = FoldCache.build(X, folds, (text,), groups=groups, y=y)
         res, _ = evaluate_variant(cand, text, cache, y, folds, factory=factory)
         rows.append({"configuration": f"without {g}", "qwk": res.qwk.mean(), "qwk_std": res.qwk.std(ddof=1)})
     if text == "svd":
-        cache = FoldCache.build(X, folds, ("none",))
+        cache = FoldCache.build(X, folds, ("none",), y=y)
         res, _ = evaluate_variant(cand, "none", cache, y, folds, factory=factory)
         rows.append({"configuration": "without text", "qwk": res.qwk.mean(), "qwk_std": res.qwk.std(ddof=1)})
     out = pd.DataFrame(rows)
     out["delta_vs_all"] = out.qwk - out.qwk.iloc[0]
     return out
+
+
+def optimize_cost(cand: Candidate, cache: FoldCache, y, folds, n_trials: int, timeout: float, on_trial=None):
+    """Optuna study that MINIMISES the business cost per 1,000 (calibrated, cross-validated), for one candidate.
+
+    ``on_trial(trial_number, params, per_fold, business)`` is called after each trial (used to log to MLflow).
+    """
+    from pricerange.modeling.tournament import business_metrics
+
+    y = np.asarray(y)
+
+    def objective(trial: optuna.Trial) -> float:
+        params = _space(cand.name, trial)
+        res, oof = evaluate_variant(cand, "none", cache, y, folds, factory=factory_with(cand.name, params))
+        bm = business_metrics(y, oof, folds)
+        trial.set_user_attr("qwk", float(res["qwk"].mean()))
+        trial.set_user_attr("ece_calibrated", float(bm["ece_calibrated"]))
+        if on_trial:
+            res = res.copy()
+            res["cost_per_1000"] = bm["fold_cost"]
+            on_trial(trial.number, params, res, bm)
+        return bm["cost_per_1000"]
+
+    study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(seed=SEED))
+    study.optimize(objective, n_trials=n_trials, timeout=timeout)
+    return study

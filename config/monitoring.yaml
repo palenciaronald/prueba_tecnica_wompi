@@ -7,3 +7,17 @@ min_batch_size: 30
 performance:
   min_accuracy: 0.55
   min_qwk: 0.70
+  min_matched: 30        # fewer matched prices than this: the batch is reported as "insufficient", not as an alert
+  min_audit_n: 20        # fewer audited properties than this: the audit accuracy is not reported (too noisy)
+# What to do for each signal (see reports/monitoring_plan.md). Used by the simulation report and the DAG.
+actions:
+  prediction_psi_warn: "Anotar y vigilar el siguiente lote."
+  csi_warn: "Anotar y vigilar el siguiente lote."
+  stability_alert: >-
+    Detener la gestión con la estimación para ese lote (todo a revisión), revisar la ingesta de la fuente (unidades,
+    columnas, ciudad o tipo nuevos) y reprocesar si fue un error de datos. No reentrenar hasta descartar un error de datos.
+  stability_alert_repeated: "Reentrenar con datos recientes y comparar contra el champion (DAG retrain, con aprobación manual)."
+  performance_alert: >-
+    Congelar la gestión con la estimación, ampliar la revisión y disparar el DAG de reentrenamiento (con aprobación manual
+    antes de promover el modelo).
+  audit_gap: "El acierto de la muestra de auditoría es peor que el del grupo no revisado: reajustar la regla de revisión."

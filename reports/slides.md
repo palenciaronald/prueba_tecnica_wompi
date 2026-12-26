@@ -1,34 +1,41 @@
-# Presentación (5 diapositivas)
+# Presentación (5 láminas, una idea y una figura cada una)
 
 ---
-## 1. Problema y decisión
-- Cada semana llega un lote de inmuebles; hay que estimar su rango de precio (5 rangos ordenados).
-- La estimación decide cuáles pasan a revisión detallada y cuáles se gestionan con ella.
-- El precio real llega semanas después.
-- Métrica principal: kappa cuadrático, porque errar por 4 rangos no es igual que errar por 1.
+## Revisar el 30% correcto ahorra un 20% frente a revisarlo todo
+figure: figures/policy_costs.png
+- Cada semana: ¿qué inmuebles se revisan en detalle y cuáles se gestionan con la estimación?
+- Se revisa cuando aceptar la estimación costaría más que revisar.
+- Prueba: 801 por cada 1.000 inmuebles, contra 1.000 de revisar todo.
+- Costos supuestos (revisar = 1; fallar 1 rango = 2; fallar 2 o más = 8): validar con negocio.
 
 ---
-## 2. Datos y método
-- 9.990 inmuebles; 99% Austin, 94% casas unifamiliares; sin fecha.
-- Montos de precio enmascarados en el texto; `uid` fuera de los predictores; test 20% usado una sola vez.
-- Torneo de 14 modelos con los mismos 5 folds; baselines, lineales, árboles, boosting, ordinales.
-- Elegido: LightGBM regresión redondeada, sin texto.
+## El modelo se eligió por lo que cuesta, no por su puntaje técnico
+figure: figures/tournament_cost.png
+- 18 modelos con los mismos datos y la misma validación.
+- Gana XGBoost ordinal: 822 por 1.000.
+- El modelo anterior tenía mejor puntaje técnico pero costaba 897.
+- Afinar parámetros no mejoró en datos que la búsqueda no vio.
 
 ---
-## 3. Resultados
-- Test: QWK 0,850; acierto 64,1%; ±1 rango 96,8%; error medio 0,395 rangos.
-- Baselines: mayoritaria 23,6% de acierto; vecinos por ubicación QWK 0,718.
-- Los tres mejores árboles empatan dentro del ruido entre folds.
-- El texto ayuda a los modelos lineales, no a los árboles.
+## Acierta el rango exacto 2 de cada 3 veces y casi nunca falla por más de uno
+figure: figures/confusion_matrix.png
+- Prueba: 64% exacto, 32% a un rango, 4% a dos o más.
+- Más de la mitad de los errores grandes cae en la revisión.
+- Lo que no se revisa acierta 72%.
+- Prueba ya vista en la iteración 1: cifra de referencia, no limpia.
 
 ---
-## 4. Qué revisar y qué no
-- Regla inicial (650000+ primero): no cumplió (no revisados 63,3% vs 64,1% global).
-- Rediseño con datos fuera de fold: menor confianza primero; no revisados 67,7% vs 62,1%.
-- Pendiente de confirmar con precios reales. Probabilidades subestimadas (ECE 0,107).
+## Revisar más del 30% casi no ahorra; revisar menos sale caro
+figure: figures/cost_vs_capacity.png
+- 10% revisado: 919 por 1.000. 30%: 817. 50%: 811.
+- La regla gana en 56 de 75 escenarios de costos.
+- Si revisar es muy barato, conviene revisarlo todo.
+- Decisión de negocio: el costo real de revisar y de fallar.
 
 ---
-## 5. Producción y siguientes pasos
-- Batch semanal en AWS: S3, Step Functions, inferencia, Parquet particionado, Athena. Diseñado, no desplegado.
-- Monitoreo: PSI y CSI en cada lote; acierto y kappa al llegar los precios.
-- Siguientes pasos: capturar el precio exacto, validar costos con negocio, reentrenar con 100% de los datos.
+## Una falla de datos se detecta el mismo día, sin esperar al precio
+figure: figures/monitoring_simulation.png
+- Simulación: un lote llega en m² en vez de pies².
+- La alarma suena al puntuar ese lote y en ningún otro.
+- Semanas después, ese lote acierta 43% contra 63% a 67% de los demás.
+- Una muestra al azar del 5% mide lo no revisado; reentrenar pide aprobación.

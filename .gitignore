@@ -14,3 +14,28 @@ __pycache__/
 .DS_Store
 .env
 .claude/settings.local.json
+
+# Constructores de notebooks y artefactos regenerables
+.nbbuild/
+/artifacts/
+lake/
+tracking/mlflow.db
+mlruns/
+mlflow.db
+tracking/mlartifacts/
+
+# dbt
+pipeline/dbt/target/
+pipeline/dbt/logs/
+pipeline/dbt/dbt_packages/
+
+# Airflow (own environment and local home)
+pipeline/.airflow-venv/
+pipeline/airflow/home/
+pipeline/approvals/
+models/candidate/
+
+# Summaries of results (metrics only, no data rows) are versioned
+!reports/artifacts/*.csv
+!tracking/runs.csv
+!pipeline/dbt/seeds/*.csv

@@ -19,3 +19,14 @@ jobs:
         run: uv run ruff check .
       - name: Tests
         run: uv run pytest
+
+  # The same tests with the optional groups (MLflow, dbt-duckdb, pyarrow): exercises tracking, the lake and dbt.
+  test-all-groups:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install dependencies (all groups)
+        run: uv sync --frozen --all-groups
+      - name: Tests
+        run: uv run pytest

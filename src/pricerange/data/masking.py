@@ -20,6 +20,9 @@ _PATTERNS = [
     re.compile(r"\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b" + _NOT_AREA, re.I),
     # 6-digit or longer plain numbers (e.g. 450000)
     re.compile(r"\b\d{6,}\b" + _NOT_AREA, re.I),
+    # price brackets: "low 400", "mid 400s", "in the 300s" (three digits followed by s: not a decade such as 1990s)
+    re.compile(r"\b(?:low|mid|high|upper|lower)[ -]?\d{3}s?\b", re.I),
+    re.compile(r"\b[2-9]\d{2}s\b", re.I),
 ]
 
 

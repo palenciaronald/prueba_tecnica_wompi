@@ -1,0 +1,9 @@
+# Local profile: DuckDB reading the lake/ folder that imitates S3 (see src/pricerange/lake.py).
+# Target design in AWS: the same models on Athena (profile `athena` in profiles.athena.example.yml).
+pricerange_lake:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LAKE_DIR', '../../lake') }}/warehouse.duckdb"
+      threads: 2

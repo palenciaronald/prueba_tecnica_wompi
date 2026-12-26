@@ -31,3 +31,7 @@ def test_app_runs_and_uses_shared_functions():
     assert "score_upload" in src and "score_record" in src and "predict_frame" not in src.replace("pricerange.ui", "")
     at = AppTest.from_file(app_path, default_timeout=60).run()
     assert not at.exception
+    labels = [sb.label for sb in at.selectbox]
+    assert "Ciudad" in labels and "Tipo de inmueble" in labels  # drop-downs, not free text
+    city = next(sb for sb in at.selectbox if sb.label == "Ciudad")
+    assert "austin" in city.options and "other" in city.options

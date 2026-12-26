@@ -79,3 +79,75 @@ def test_split_is_stratified_disjoint_and_reproducible(synthetic):
     full = synthetic.priceRange.value_counts(normalize=True)
     part = a_test.priceRange.value_counts(normalize=True)
     assert (full - part).abs().max() < 0.03
+
+
+def test_make_partitions_80_10_10_no_overlap():
+    from pricerange.data import make_partitions, make_split
+    from tests.conftest import make_synthetic
+
+    df = make_synthetic(1000, seed=3)
+    dev, test, sim = make_partitions(df)
+    assert (len(dev), len(test), len(sim)) == (800, 100, 100)
+    ids = [set(x.uid) for x in (dev, test, sim)]
+    assert not (ids[0] & ids[1]) and not (ids[0] & ids[2]) and not (ids[1] & ids[2])
+    assert set.union(*ids) == set(df.uid)
+    old_train, old_test = make_split(df)
+    assert set(dev.uid) == set(old_train.uid)  # the 80% is the same as in iteration 1
+    assert set(test.uid) | set(sim.uid) == set(old_test.uid)
+    dev2, test2, sim2 = make_partitions(df)
+    assert list(test.uid) == list(test2.uid) and list(sim.uid) == list(sim2.uid)  # reproducible
+
+
+def test_has_spa_must_be_boolean():
+    import pytest
+
+    from pricerange.data import SchemaError, validate_frame
+    from tests.conftest import make_synthetic
+
+    df = make_synthetic(20, with_target=False)
+    validate_frame(df)
+    df["hasSpa"] = df["hasSpa"].map({True: "yes", False: "no"})
+    with pytest.raises(SchemaError, match="hasSpa"):
+        validate_frame(df)
+    df["hasSpa"] = [1, 0] * 10
+    validate_frame(df)
+
+
+def test_empty_and_header_less_csv(tmp_path, capsys):
+    from pricerange.cli import main
+
+    empty = tmp_path / "empty.csv"
+    empty.write_text("")
+    out = tmp_path / "out.csv"
+    assert main(["predict", "--input", str(empty), "--output", str(out)]) == 2
+    assert "empty" in capsys.readouterr().err
+    assert not out.exists()
+    assert main(["train", "--data", str(empty)]) == 2
+    assert "empty" in capsys.readouterr().err
+
+
+def test_impossible_values_are_rejected_and_named():
+    from pricerange.data import impossible_values
+    from tests.conftest import make_synthetic
+
+    df = make_synthetic(20, with_target=False)
+    assert impossible_values(df) == {}
+    df.loc[0, "yearBuilt"] = 3000
+    df.loc[1, "numOfBedrooms"] = -2
+    df.loc[2, "latitude"] = 120.0
+    assert impossible_values(df) == {"latitude": 1, "yearBuilt": 1, "numOfBedrooms": 1}
+    with pytest.raises(SchemaError, match="yearBuilt"):
+        validate_frame(df)
+
+
+@pytest.mark.parametrize("text", ["Priced in the mid 400s", "low 500 range home", "Great value in the 300s", "asking $450,000"])
+def test_price_brackets_are_masked(text):
+    from pricerange.data.masking import TOKEN, mask_text
+
+    assert TOKEN.strip() in mask_text(text)
+
+
+def test_decades_and_sizes_are_not_masked():
+    from pricerange.data.masking import mask_text
+
+    assert mask_text("Built in the 1990s with 2,400 sq ft") == "Built in the 1990s with 2,400 sq ft"

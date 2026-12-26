@@ -22,3 +22,15 @@ def score_upload(file: IO | str, model_dir=None) -> pd.DataFrame:
 
 def score_record(record: dict, model_dir=None) -> pd.DataFrame:
     return predict_frame(pd.DataFrame([record]), model_dir=model_dir)
+
+
+def known_categories(model_dir=None) -> dict[str, list[str]]:
+    """Cities and home types the model has seen (with enough cases), plus ``other`` for anything else.
+
+    The interface offers these in drop-downs: free text invites typos that the model would silently treat as ``other``.
+    """
+    from pricerange.predict import load_artifact
+
+    model, _ = load_artifact(model_dir)
+    fb = model.pipeline["features"]
+    return {"city": [*fb.city_levels_, "other"], "homeType": [*fb.home_levels_, "other"]}

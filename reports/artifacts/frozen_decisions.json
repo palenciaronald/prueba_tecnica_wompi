@@ -1,0 +1,55 @@
+{
+  "frozen_at": "2026-12-25T19:28:52+00:00",
+  "git_commit": "8b6a8af",
+  "variant": "xgb_ordinal|none",
+  "params": "defaults",
+  "features": {
+    "reference_year": 2020,
+    "city_center": [
+      30.2672,
+      -97.7431
+    ],
+    "min_category_count": 30,
+    "geo_clusters": 12,
+    "clip_quantiles": [
+      0.005,
+      0.995
+    ],
+    "neighbors_k": 10,
+    "groups": [
+      "base",
+      "ratios",
+      "geo",
+      "categories",
+      "signals"
+    ],
+    "drop": [
+      "home_age",
+      "log_lot",
+      "kw_priceamt"
+    ]
+  },
+  "calibration": {
+    "method": "temperature",
+    "temperature": 1.236296
+  },
+  "review_rule": {
+    "type": "expected cost of accepting > review cost, capacity cap",
+    "review_cost": 1.0,
+    "capacity": 0.3,
+    "error_cost_by_distance": [
+      0.0,
+      2.0,
+      8.0,
+      8.0,
+      8.0
+    ],
+    "error_cost_matrix": null
+  },
+  "cv": {
+    "cost_per_1000": 822.3257495884866,
+    "qwk": 0.8235859466478259,
+    "ece_calibrated": 0.01595716654809577
+  },
+  "test_status": "not opened"
+}

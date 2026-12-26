@@ -1,0 +1,4 @@
+finalista,costo en la búsqueda (primer ensayo→mejor),reserva por defecto,reserva optimizado,dif. (opt − defecto),IC 95% inf.,IC 95% sup.,QWK defecto,QWK optimizado,se adopta lo optimizado
+xgb_ordinal|none,903→823,810.50657,830.51907,20.01251,-12.50782,57.53596,0.82317,0.81909,False
+catboost_ordinal|none,847→820,849.2808,864.29018,15.00938,-23.13946,49.42151,0.81858,0.8202,False
+lgbm_ordinal|none,906→827,859.28705,839.27455,-20.01251,-56.9262,17.51094,0.81566,0.81907,False

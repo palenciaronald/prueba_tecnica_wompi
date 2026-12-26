@@ -1,0 +1,186 @@
+{
+  "opened_at": "2026-12-25T19:29:01+00:00",
+  "frozen_decisions_hash": "54419d124e40b14f",
+  "variant": "xgb_ordinal|none",
+  "n_test": 999,
+  "test_status": "not clean: these rows were observed in iteration 1; nothing was selected with them",
+  "test_metrics": {
+    "accuracy": 0.6446446446446447,
+    "within1": 0.960960960960961,
+    "mean_rank_error": 0.40540540540540543,
+    "qwk": 0.8361118706119517,
+    "macro_f1": 0.6447990085823607,
+    "rps": 0.07236017706533253,
+    "log_loss": 0.908033776473108,
+    "ece": 0.027834364882866152,
+    "recall_0": 0.5,
+    "recall_1": 0.6652542372881356,
+    "recall_2": 0.5782608695652174,
+    "recall_3": 0.6387665198237885,
+    "recall_4": 0.8076923076923077
+  },
+  "test_cost_per_1000": 800.8008008008009,
+  "test_reviewed_share": 0.3003003003003003,
+  "cv_metrics": {
+    "accuracy": 0.6343843843843844,
+    "within1": 0.9513263263263263,
+    "mean_rank_error": 0.4241741741741742,
+    "qwk": 0.8235859466478259,
+    "macro_f1": 0.6386579664563464,
+    "rps": 0.0764786900736796,
+    "log_loss": 0.9303097891507982,
+    "ece": 0.013978270155174648,
+    "recall_0": 0.5060120240480962,
+    "recall_1": 0.648964418481147,
+    "recall_2": 0.5551930396954867,
+    "recall_3": 0.6496149614961496,
+    "recall_4": 0.7847317744154058
+  },
+  "cv_cost_per_1000": 822.3257495884866,
+  "policies_dev_oof": [
+    {
+      "politica": "revisar todo",
+      "revisados": 1.0,
+      "costo_por_1000": 1000.0,
+      "ic_bajo": 1000.0,
+      "ic_alto": 1000.0,
+      "acierto_no_revisados": NaN
+    },
+    {
+      "politica": "no revisar nada",
+      "revisados": 0.0,
+      "costo_por_1000": 1023.273,
+      "ic_bajo": 981.732,
+      "ic_alto": 1062.062,
+      "acierto_no_revisados": 0.634
+    },
+    {
+      "politica": "regla iteraci\u00f3n 1 (menor confianza)",
+      "revisados": 0.226,
+      "costo_por_1000": 864.615,
+      "ic_bajo": 831.944,
+      "ic_alto": 895.148,
+      "acierto_no_revisados": 0.69
+    },
+    {
+      "politica": "regla de costo esperado",
+      "revisados": 0.3,
+      "costo_por_1000": 816.567,
+      "ic_bajo": 788.911,
+      "ic_alto": 843.725,
+      "acierto_no_revisados": 0.702
+    }
+  ],
+  "policies_test": [
+    {
+      "politica": "revisar todo",
+      "revisados": 1.0,
+      "costo_por_1000": 1000.0,
+      "ic_bajo": 1000.0,
+      "ic_alto": 1000.0,
+      "acierto_no_revisados": NaN
+    },
+    {
+      "politica": "no revisar nada",
+      "revisados": 0.0,
+      "costo_por_1000": 944.945,
+      "ic_bajo": 838.789,
+      "ic_alto": 1053.103,
+      "acierto_no_revisados": 0.645
+    },
+    {
+      "politica": "regla iteraci\u00f3n 1 (menor confianza)",
+      "revisados": 0.237,
+      "costo_por_1000": 803.804,
+      "ic_bajo": 717.668,
+      "ic_alto": 882.908,
+      "acierto_no_revisados": 0.699
+    },
+    {
+      "politica": "regla de costo esperado",
+      "revisados": 0.3,
+      "costo_por_1000": 800.801,
+      "ic_bajo": 725.701,
+      "ic_alto": 872.898,
+      "acierto_no_revisados": 0.715
+    }
+  ],
+  "sensitivity_rule_wins_share": 0.7466666666666667,
+  "ece_dev_oof_raw": 0.04113814909805075,
+  "ece_dev_oof_calibrated": 0.01595716654809577,
+  "test_ci_95": {
+    "QWK": {
+      "estimado": 0.8361,
+      "IC 95% inf.": 0.8099,
+      "IC 95% sup.": 0.861
+    },
+    "acierto": {
+      "estimado": 0.6446,
+      "IC 95% inf.": 0.6166,
+      "IC 95% sup.": 0.6757
+    }
+  },
+  "temperature": 1.23629597187244,
+  "capacity_curve": [
+    {
+      "capacidad": 0.0,
+      "revisados": 0.0,
+      "costo_por_1000": 1023.2733,
+      "acierto_no_revisados": 0.6344
+    },
+    {
+      "capacidad": 0.05,
+      "revisados": 0.0501,
+      "costo_por_1000": 953.954,
+      "acierto_no_revisados": 0.6495
+    },
+    {
+      "capacidad": 0.1,
+      "revisados": 0.1001,
+      "costo_por_1000": 918.9189,
+      "acierto_no_revisados": 0.6585
+    },
+    {
+      "capacidad": 0.15,
+      "revisados": 0.15,
+      "costo_por_1000": 888.013,
+      "acierto_no_revisados": 0.6697
+    },
+    {
+      "capacidad": 0.2,
+      "revisados": 0.2001,
+      "costo_por_1000": 852.4775,
+      "acierto_no_revisados": 0.6832
+    },
+    {
+      "capacidad": 0.3,
+      "revisados": 0.3001,
+      "costo_por_1000": 816.5666,
+      "acierto_no_revisados": 0.7018
+    },
+    {
+      "capacidad": 0.4,
+      "revisados": 0.4,
+      "costo_por_1000": 812.6877,
+      "acierto_no_revisados": 0.7212
+    },
+    {
+      "capacidad": 0.5,
+      "revisados": 0.5,
+      "costo_por_1000": 811.3113,
+      "acierto_no_revisados": 0.7457
+    },
+    {
+      "capacidad": 0.7,
+      "revisados": 0.5882,
+      "costo_por_1000": 824.4494,
+      "acierto_no_revisados": 0.766
+    },
+    {
+      "capacidad": 1.0,
+      "revisados": 0.5882,
+      "costo_por_1000": 824.4494,
+      "acierto_no_revisados": 0.766
+    }
+  ]
+}

@@ -15,9 +15,15 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from pricerange.config import load_config
 from pricerange.modeling.ordinal import OrdinalClassifier, RoundedRegressor
 
-SEED = 42
+SEED = load_config("data")["seed"]
+
+
+def _defaults(name: str) -> dict:
+    """Library defaults from ``config/model.yaml`` (a fresh copy)."""
+    return dict(load_config("model")["defaults"][name])
 
 
 class ColumnSubset(BaseEstimator, ClassifierMixin):
@@ -44,43 +50,45 @@ class ColumnSubset(BaseEstimator, ClassifierMixin):
 def _lgbm(**kw):
     from lightgbm import LGBMClassifier
 
-    params = dict(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=20, subsample=0.8,
-                  subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1, n_jobs=4)
-    params.update(kw)
-    return LGBMClassifier(**params)
+    return LGBMClassifier(**{**_defaults("lgbm"), "random_state": SEED, **kw})
 
 
 def _lgbm_reg(**kw):
     from lightgbm import LGBMRegressor
 
-    params = dict(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=20, subsample=0.8,
-                  subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1, n_jobs=4)
-    params.update(kw)
-    return LGBMRegressor(**params)
+    return LGBMRegressor(**{**_defaults("lgbm"), "random_state": SEED, **kw})
 
 
 def _xgb(**kw):
     from xgboost import XGBClassifier
 
-    params = dict(n_estimators=300, learning_rate=0.05, max_depth=5, subsample=0.8, colsample_bytree=0.8,
-                  tree_method="hist", random_state=SEED, n_jobs=4, verbosity=0)
-    params.update(kw)
-    return XGBClassifier(**params)
+    return XGBClassifier(**{**_defaults("xgb"), "random_state": SEED, **kw})
 
 
 def _cat(**kw):
     from catboost import CatBoostClassifier
 
-    params = dict(iterations=300, depth=6, learning_rate=0.08, random_seed=SEED, verbose=0, thread_count=4,
-                  allow_writing_files=False)
-    params.update(kw)
-    return CatBoostClassifier(**params)
+    return CatBoostClassifier(**{**_defaults("catboost"), "random_seed": SEED, **kw})
 
 
 def _logreg(**kw):
-    params = dict(C=1.0, max_iter=2000)
-    params.update(kw)
-    return make_pipeline(StandardScaler(), LogisticRegression(**params))
+    return make_pipeline(StandardScaler(), LogisticRegression(**{**_defaults("logreg"), **kw}))
+
+
+def _rf(**kw):
+    return RandomForestClassifier(**{**_defaults("random_forest"), "random_state": SEED, **kw})
+
+
+def _et(**kw):
+    return ExtraTreesClassifier(**{**_defaults("extra_trees"), "random_state": SEED, **kw})
+
+
+def _ridge(**kw):
+    return make_pipeline(StandardScaler(), Ridge(**{**_defaults("ridge"), **kw}))
+
+
+def _knn(**kw):
+    return make_pipeline(StandardScaler(), KNeighborsClassifier(**{**_defaults("knn_location"), **kw}))
 
 
 @dataclass(frozen=True)
@@ -103,15 +111,15 @@ def catalog() -> dict[str, Candidate]:
 
     add("baseline_majority", lambda: DummyClassifier(strategy="prior"), 0.0, "baseline", baseline=True)
     add("baseline_knn_location",
-        lambda: ColumnSubset(("latitude", "longitude"), make_pipeline(StandardScaler(), KNeighborsClassifier(25))),
+        lambda: ColumnSubset(("latitude", "longitude"), _knn()),
         0.5, "baseline", baseline=True)
     add("logreg_multinomial", _logreg, 1.0, "linear")
     add("logreg_ordinal", lambda: OrdinalClassifier(_logreg()), 1.5, "linear", "frank_hall")
-    add("ridge_rounded", lambda: RoundedRegressor(make_pipeline(StandardScaler(), Ridge(alpha=10.0))), 1.0, "linear",
+    add("ridge_rounded", lambda: RoundedRegressor(_ridge()), 1.0, "linear",
         "rounded")
-    add("rf_multinomial", lambda: RandomForestClassifier(400, min_samples_leaf=2, n_jobs=4, random_state=SEED), 3.0,
+    add("rf_multinomial", _rf, 3.0,
         "tree")
-    add("extratrees_multinomial", lambda: ExtraTreesClassifier(400, min_samples_leaf=2, n_jobs=4, random_state=SEED),
+    add("extratrees_multinomial", _et,
         3.0, "tree")
     add("lgbm_multinomial", _lgbm, 4.0, "boosting")
     add("lgbm_ordinal", lambda: OrdinalClassifier(_lgbm()), 4.5, "boosting", "frank_hall")

@@ -1,0 +1,83 @@
+experiment,run_name,variant,trial,cost_per_1000,qwk,ece_calibrated,git_commit,data_fingerprint
+pricerange-torneo,catboost_ordinal|none,catboost_ordinal|none,,825.57622,0.82364,0.02356,ce5c534,162b1844bda4
+pricerange-torneo,catboost_multinomial|none,catboost_multinomial|none,,852.10531,0.81989,0.01477,ce5c534,162b1844bda4
+pricerange-torneo,xgb_ordinal|svd,xgb_ordinal|svd,,852.85531,0.82196,0.02248,ce5c534,162b1844bda4
+pricerange-torneo,xgb_ordinal|none,xgb_ordinal|none,,822.32575,0.82354,0.01596,ce5c534,162b1844bda4
+pricerange-torneo,xgb_multinomial|none,xgb_multinomial|none,,835.08873,0.81878,0.01369,ce5c534,162b1844bda4
+pricerange-torneo,lgbm_rounded|svd,lgbm_rounded|svd,,923.67539,0.82232,0.06987,ce5c534,162b1844bda4
+pricerange-torneo,lgbm_rounded|none,lgbm_rounded|none,,897.15146,0.82931,0.07356,ce5c534,162b1844bda4
+pricerange-torneo,lgbm_ordinal|none,lgbm_ordinal|none,,840.34468,0.82061,0.02642,ce5c534,162b1844bda4
+pricerange-torneo,lgbm_multinomial|none,lgbm_multinomial|none,,847.35015,0.81133,0.01653,ce5c534,162b1844bda4
+pricerange-torneo,extratrees_multinomial|none,extratrees_multinomial|none,,859.61032,0.80622,0.02064,ce5c534,162b1844bda4
+pricerange-torneo,rf_multinomial|none,rf_multinomial|none,,839.34155,0.81639,0.02054,ce5c534,162b1844bda4
+pricerange-torneo,ridge_rounded|svd,ridge_rounded|svd,,1046.29974,0.78244,0.04291,ce5c534,162b1844bda4
+pricerange-torneo,ridge_rounded|none,ridge_rounded|none,,1077.82633,0.76825,0.04157,ce5c534,162b1844bda4
+pricerange-torneo,logreg_ordinal|svd,logreg_ordinal|svd,,939.19181,0.79951,0.01873,ce5c534,162b1844bda4
+pricerange-torneo,logreg_ordinal|none,logreg_ordinal|none,,967.97482,0.79103,0.02267,ce5c534,162b1844bda4
+pricerange-torneo,logreg_multinomial|none,logreg_multinomial|none,,963.71966,0.78777,0.02869,ce5c534,162b1844bda4
+pricerange-torneo,baseline_knn_location|none,baseline_knn_location|none,,1171.18177,0.71841,0.18038,ce5c534,162b1844bda4
+pricerange-torneo,baseline_majority|none,baseline_majority|none,,3072.82837,0.0,0.00049,ce5c534,162b1844bda4
+pricerange-optimizacion,ensayo 19,lgbm_ordinal|none,19,855.31366,0.81933,0.02088,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 18,lgbm_ordinal|none,18,842.48649,0.823,0.01755,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 17,lgbm_ordinal|none,17,833.725,0.82453,0.0179,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 16,lgbm_ordinal|none,16,834.98332,0.82341,0.0233,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 15,lgbm_ordinal|none,15,859.69403,0.81957,0.02618,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 14,lgbm_ordinal|none,14,835.60342,0.82252,0.0119,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 13,lgbm_ordinal|none,13,826.84462,0.82254,0.01954,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 12,lgbm_ordinal|none,12,830.59878,0.82288,0.01007,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 11,lgbm_ordinal|none,11,842.17815,0.82281,0.02023,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 10,lgbm_ordinal|none,10,838.10807,0.82329,0.01805,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 09,lgbm_ordinal|none,9,830.9125,0.82291,0.01099,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 08,lgbm_ordinal|none,8,864.06976,0.81699,0.00897,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 07,lgbm_ordinal|none,7,888.47801,0.81032,0.04406,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 06,lgbm_ordinal|none,6,865.94966,0.81503,0.0497,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 05,lgbm_ordinal|none,5,831.22598,0.82368,0.02542,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 04,lgbm_ordinal|none,4,830.28236,0.82034,0.01639,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 03,lgbm_ordinal|none,3,829.03261,0.826,0.0209,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 02,lgbm_ordinal|none,2,839.361,0.82359,0.01347,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 01,lgbm_ordinal|none,1,886.90989,0.81758,0.02938,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 00,lgbm_ordinal|none,0,905.99904,0.81099,0.0293,8b6a8af,162b1844bda4
+pricerange-optimizacion,optuna|lgbm_ordinal|none,lgbm_ordinal|none,,,,,,162b1844bda4
+pricerange-optimizacion,ensayo 19,catboost_ordinal|none,19,847.49138,0.81832,0.01078,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 18,catboost_ordinal|none,18,819.96498,0.82246,0.02012,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 17,catboost_ordinal|none,17,826.53212,0.82373,0.0172,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 16,catboost_ordinal|none,16,835.29288,0.82138,0.01366,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 15,catboost_ordinal|none,15,830.91177,0.82485,0.0181,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 14,catboost_ordinal|none,14,828.72354,0.82361,0.01848,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 13,catboost_ordinal|none,13,824.03139,0.82551,0.02196,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 12,catboost_ordinal|none,12,826.2228,0.82557,0.02652,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 11,catboost_ordinal|none,11,833.72671,0.82324,0.01701,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 10,catboost_ordinal|none,10,828.41397,0.82096,0.01638,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 09,catboost_ordinal|none,9,846.24211,0.81911,0.02392,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 08,catboost_ordinal|none,8,841.55315,0.81504,0.03546,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 07,catboost_ordinal|none,7,826.53359,0.82142,0.02687,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 06,catboost_ordinal|none,6,820.90199,0.82465,0.01748,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 05,catboost_ordinal|none,5,836.23111,0.82193,0.0246,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 04,catboost_ordinal|none,4,823.72036,0.8226,0.02572,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 03,catboost_ordinal|none,3,825.90517,0.8261,0.01855,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 02,catboost_ordinal|none,2,833.1022,0.82592,0.01376,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 01,catboost_ordinal|none,1,876.58614,0.81506,0.02198,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 00,catboost_ordinal|none,0,847.18083,0.81777,0.02253,8b6a8af,162b1844bda4
+pricerange-optimizacion,optuna|catboost_ordinal|none,catboost_ordinal|none,,,,,,162b1844bda4
+pricerange-optimizacion,ensayo 19,xgb_ordinal|none,19,841.86345,0.81939,0.02442,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 18,xgb_ordinal|none,18,827.15884,0.82361,0.01447,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 17,xgb_ordinal|none,17,846.87054,0.81914,0.02356,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 16,xgb_ordinal|none,16,832.78725,0.82052,0.01443,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 15,xgb_ordinal|none,15,840.60807,0.82292,0.01484,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 14,xgb_ordinal|none,14,829.0309,0.82428,0.01163,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 13,xgb_ordinal|none,13,825.90639,0.82482,0.01283,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 12,xgb_ordinal|none,12,839.98527,0.81928,0.01497,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 11,xgb_ordinal|none,11,826.53604,0.82577,0.02246,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 10,xgb_ordinal|none,10,834.35195,0.82331,0.02537,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 09,xgb_ordinal|none,9,822.77968,0.82538,0.01537,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 08,xgb_ordinal|none,8,897.54271,0.8064,0.02439,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 07,xgb_ordinal|none,7,857.81586,0.81244,0.0462,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 06,xgb_ordinal|none,6,846.86589,0.81761,0.02491,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 05,xgb_ordinal|none,5,844.67717,0.82059,0.01403,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 04,xgb_ordinal|none,4,834.97965,0.82273,0.01548,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 03,xgb_ordinal|none,3,839.66836,0.82188,0.01212,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 02,xgb_ordinal|none,2,854.99969,0.81747,0.00988,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 01,xgb_ordinal|none,1,855.94355,0.81438,0.0419,8b6a8af,162b1844bda4
+pricerange-optimizacion,ensayo 00,xgb_ordinal|none,0,903.4961,0.80964,0.06467,8b6a8af,162b1844bda4
+pricerange-optimizacion,optuna|xgb_ordinal|none,xgb_ordinal|none,,,,,,162b1844bda4
+pricerange-registro,modelo final 0.1.0-20261225,xgb_ordinal|none,,,,,8b6a8af,162b1844bda4

@@ -1,0 +1,10 @@
+{
+  "finalists": [
+    "xgb_ordinal|none",
+    "catboost_ordinal|none",
+    "lgbm_ordinal|none"
+  ],
+  "qwk_threshold": 0.819314414177125,
+  "data_fingerprint": "162b1844bda4",
+  "mlflow_parent_run": "38c3ecf614974bc7b4b9e0d7762d010d"
+}

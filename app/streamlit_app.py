@@ -11,12 +11,13 @@ from pricerange.config import load_config
 from pricerange.data import SchemaError
 from pricerange.monitoring.run import run_monitor
 from pricerange.predict import load_artifact
-from pricerange.ui import RECORD_DEFAULTS, score_record, score_upload
+from pricerange.ui import RECORD_DEFAULTS, known_categories, score_record, score_upload
 
 st.set_page_config(page_title="Rango de precio", layout="wide")
 st.title("Estimación del rango de precio de inmuebles")
 _, meta = load_artifact()
-st.caption(f"Modelo {meta['model']} versión {meta['version']}. Las probabilidades sirven para ordenar, no como valor literal.")
+st.caption(f"Modelo {meta['variant'].split('|')[0]} versión {meta['version']}. Probabilidades calibradas; los costos de la regla de revisión son supuestos (config/business.yaml).")
+cats = known_categories()
 
 tab_file, tab_one, tab_mon = st.tabs(["Archivo CSV", "Un registro", "Monitoreo"])
 
@@ -31,7 +32,7 @@ with tab_file:
             c1, c2, c3 = st.columns(3)
             c1.metric("Inmuebles", len(out))
             c2.metric("En revisión detallada", int(out.needs_review.sum()))
-            c3.metric("Confianza media", f"{out.confidence.mean():.2f}" if len(out) else "-")
+            c3.metric("Costo esperado medio de aceptar", f"{out.expected_cost.mean():.2f}" if len(out) else "-")
             st.dataframe(out, use_container_width=True)
             st.download_button("Descargar predicciones", out.to_csv(index=False), "predicciones.csv", "text/csv")
 
@@ -40,8 +41,8 @@ with tab_one:
         rec = dict(RECORD_DEFAULTS)
         a, b = st.columns(2)
         rec["uid"] = a.number_input("uid", value=1, step=1)
-        rec["city"] = a.text_input("Ciudad", rec["city"])
-        rec["homeType"] = a.text_input("Tipo de inmueble", rec["homeType"])
+        rec["city"] = a.selectbox("Ciudad", cats["city"], index=cats["city"].index(rec["city"]) if rec["city"] in cats["city"] else 0)
+        rec["homeType"] = a.selectbox("Tipo de inmueble", cats["homeType"], index=cats["homeType"].index(rec["homeType"]) if rec["homeType"] in cats["homeType"] else 0)
         rec["latitude"] = a.number_input("Latitud", value=rec["latitude"], format="%.5f")
         rec["longitude"] = a.number_input("Longitud", value=rec["longitude"], format="%.5f")
         rec["yearBuilt"] = a.number_input("Año de construcción", value=rec["yearBuilt"], step=1)
@@ -57,7 +58,9 @@ with tab_one:
     if st.button("Estimar"):
         row = score_record(rec).iloc[0]
         st.subheader(f"Rango estimado: {row.priceRange}")
-        st.write(f"Confianza {row.confidence:.2f} | Revisión detallada: {'sí' if row.needs_review else 'no'}")
+        st.write(f"Confianza {row.confidence:.2f} | Costo esperado de aceptar la estimación {row.expected_cost:.2f} | "
+                 f"Revisión detallada: {'sí' if row.needs_review else 'no'}")
+        st.caption("En un solo registro la revisión depende de la capacidad del lote: con un inmueble se revisa si el costo esperado supera el de revisar.")
         classes = load_config("data")["class_order"]
         st.bar_chart(pd.Series([row[f"p_{k}"] for k in range(5)], index=classes))
 
