@@ -50,6 +50,11 @@ $64\%$ de los casos y queda a un rango o menos en el $95\%$ (kappa cuadrático $
 cruzada). Con costos supuestos, revisar el $30\%$ de mayor riesgo cuesta $830$ unidades por cada
 $1.000$ inmuebles, un $17\%$ menos que revisar al azar la misma cantidad. Los costos son supuestos y el conjunto de prueba
 no es independiente; ambas cosas se discuten en las limitaciones.
+\vspace{0.4cm}
+\begin{keybox}\centering
+\textbf{Pruebe la aplicación en línea:}
+\href{https://precioinmuebles.streamlit.app/}{\color{marca}\bfseries\underline{precioinmuebles.streamlit.app}}
+\end{keybox}
 \end{minipage}
 \vspace*{2cm}
 \end{titlepage}
@@ -695,6 +700,33 @@ La auditoría acierta 10 puntos menos que los no revisados & Reajustar la regla 
 Un DAG de Airflow corre cada lote: llegada del archivo, ingesta, validación con dbt, predicción, liberación de
 precios reales, curado con dbt y monitoreo. Un segundo DAG reentrena y exige aprobación manual antes de
 promover. Los experimentos y el modelo vigente quedan en MLflow.
+
+\subsection{Aplicación}
+La solución se puede probar en línea en \url{https://precioinmuebles.streamlit.app/}. Usa el mismo código de
+inferencia y de monitoreo descrito en este reporte, y permite mover la capacidad y el costo de revisar sin volver a
+entrenar. Las capturas usan los archivos de \texttt{app/archivos\_prueba/}, que son \textbf{sintéticos}: muestran el
+funcionamiento y sus cifras no miden el desempeño del modelo.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{app_lote.png}
+\caption{Lote de inmuebles: cuántos van a revisión, rangos estimados y relación entre confianza y costo esperado. Datos sintéticos.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{app_distribuciones.png}
+\caption{Distribución de las variables del lote. Datos sintéticos.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{app_inmueble.png}
+\caption{Consulta de un inmueble: decisión, confianza y probabilidad de cada rango.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.82\linewidth]{app_monitoreo.png}
+\caption{Monitoreo de un lote con el tamaño en m\textsuperscript{2} en vez de pies\textsuperscript{2}: alerta, acción,
+tabla por variable y comparación con el entrenamiento. Datos sintéticos.}
+\end{figure}
 
 \subsection{Diseño propuesto en AWS}
 \begin{table}[H]\centering\small

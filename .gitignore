@@ -44,3 +44,5 @@ models/candidate/
 .claude/
 .kiro/
 .specify/
+!app/archivos_prueba/*.csv
+entrega/

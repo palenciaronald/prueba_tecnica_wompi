@@ -11,6 +11,7 @@ import streamlit as st
 from pricerange.config import load_config
 from pricerange.data import SchemaError
 from pricerange.decision.cost import expected_accept_cost, review_flags_cost
+from pricerange.monitoring.drift import _actual_props
 from pricerange.monitoring.run import run_monitor
 from pricerange.predict import load_artifact
 from pricerange.ui import RECORD_DEFAULTS, known_categories, score_record, score_upload
@@ -19,8 +20,17 @@ DARK, LIGHT, PALE, INK, WARN, GREY = "#01845C", "#AAEBA9", "#EEFAEE", "#1C2B26",
 CLASSES = load_config("data")["class_order"]
 LABELS = ["Hasta 250k", "250–350k", "350–450k", "450–650k", "Más de 650k"]
 NAMES = dict(zip(CLASSES, LABELS, strict=True))
+VARIABLES = {
+    "lotSizeSqFt": "Tamaño del lote (pies²)", "yearBuilt": "Año de construcción", "numOfBedrooms": "Habitaciones",
+    "numOfBathrooms": "Baños", "avgSchoolRating": "Calificación escolar", "garageSpaces": "Garajes",
+    "MedianStudentsPerTeacher": "Estudiantes por docente", "numOfPatioAndPorchFeatures": "Patio y porche",
+    "latitude": "Latitud", "longitude": "Longitud", "homeType": "Tipo de inmueble", "city": "Ciudad", "hasSpa": "Tiene spa",
+}
 PROBS = [f"p_{k}" for k in range(len(CLASSES))]
 BIZ = load_config("business")
+SAMPLE_DIR = Path(__file__).parent / "archivos_prueba"
+SAMPLES = [("1_lote_normal.csv", "Lote normal"), ("2_lote_con_falla_m2.csv", "Lote con falla (m²)"),
+           ("3_precios_simulados.csv", "Precios simulados")]
 
 st.set_page_config(page_title="Rango de precio", layout="wide")
 st.markdown(f"""<style>
@@ -54,11 +64,50 @@ def bars(data: pd.DataFrame, value: str, fmt: str, highlight: str) -> alt.LayerC
     return (marks + text).properties(height=280).configure_view(strokeWidth=0)
 
 
+def histogram(lot: pd.DataFrame, column: str) -> alt.Chart:
+    """Distribution of one input variable of the lot."""
+    values = lot[[column]].dropna()
+    if column == "lotSizeSqFt":  # a few huge lots would flatten the chart
+        values = values[values[column] <= values[column].quantile(0.95)]
+    if values[column].dtype.kind in "if":
+        x = alt.X(f"{column}:Q", bin=alt.Bin(maxbins=20), title=None)
+    else:
+        x = alt.X(f"{column}:N", sort="-y", title=None, axis=alt.Axis(labelAngle=0, labelLimit=90))
+    chart = alt.Chart(values).mark_bar(color=DARK, cornerRadiusEnd=3).encode(
+        x=x, y=alt.Y("count():Q", title=None), tooltip=[alt.Tooltip("count():Q", title="inmuebles")])
+    return chart.properties(height=200, title=VARIABLES[column])
+
+
+def against_training(lot: pd.DataFrame, column: str) -> alt.Chart:
+    """Share of the lot and of the training data in each bin or category of one variable."""
+    ref = meta["reference_distributions"]["features"][column]
+    if ref["type"] == "numeric":
+        edges = ref["edges"]
+        digits = 3 if column in ("latitude", "longitude") else 0 if max(edges) > 100 else 1
+        groups = [f"{lo:,.{digits}f} – {hi:,.{digits}f}" for lo, hi in zip(edges[:-1], edges[1:], strict=True)]
+    else:
+        groups = [*ref["levels"], "otros"]
+    data = pd.concat([pd.DataFrame({"tramo": groups, "origen": name, "parte": parts})
+                      for name, parts in (("Entrenamiento", ref["props"]), ("Lote", _actual_props(lot[column], ref)))])
+    return alt.Chart(data).mark_bar(cornerRadiusEnd=3).encode(
+        x=alt.X("tramo:N", sort=groups, title=None, axis=alt.Axis(labelAngle=-30, labelLimit=120)),
+        xOffset=alt.XOffset("origen:N", sort=["Entrenamiento", "Lote"]),
+        y=alt.Y("parte:Q", title=None, axis=alt.Axis(format="%")),
+        color=alt.Color("origen:N", title=None, sort=["Entrenamiento", "Lote"], legend=alt.Legend(orient="top"),
+                        scale=alt.Scale(domain=["Entrenamiento", "Lote"], range=[GREY, DARK])),
+        tooltip=["tramo", "origen", alt.Tooltip("parte", format=".0%")],
+    ).properties(height=300)
+
+
 with st.sidebar:
     st.subheader("Reglas de negocio")
     st.caption("Son supuestos. Muévelos para ver cómo cambia la decisión; el modelo no se vuelve a entrenar.")
     capacity = st.slider("Capacidad de revisión", 0, 100, int(BIZ["review_capacity"] * 100), 5, format="%d%%") / 100
     review_cost = st.slider("Costo de revisar (1 = base)", 0.5, 3.0, float(BIZ["review_cost"]), 0.25)
+    st.divider()
+    st.markdown("**Archivos de prueba** (sintéticos)")
+    for name, label in SAMPLES:
+        st.download_button(f"⬇️ {label}", (SAMPLE_DIR / name).read_bytes(), name, "text/csv", width="stretch")
     st.divider()
     st.caption(f"Errores: un rango cuesta {BIZ['error_cost_by_distance'][1]:g}; dos o más, {BIZ['error_cost_by_distance'][2]:g}.")
     st.caption(f"Modelo {meta['variant'].split('|')[0].replace('_', ' ')} · versión {meta['version']}")
@@ -106,6 +155,14 @@ with tab_file:
                     tooltip=["uid", "rango", alt.Tooltip("confidence", format=".0%"), "expected_cost", "decision"],
                 )
                 st.altair_chart(dots.properties(height=280).interactive(), width="stretch")
+
+            with st.expander("📊 Cómo es este lote", expanded=True):
+                up.seek(0)
+                lot = pd.read_csv(up)
+                shown = ("lotSizeSqFt", "yearBuilt", "numOfBedrooms", "numOfBathrooms", "avgSchoolRating", "homeType")
+                for start in range(0, len(shown), 3):
+                    for col, name in zip(st.columns(3), shown[start:start + 3], strict=True):
+                        col.altair_chart(histogram(lot, name), width="stretch")
 
             st.markdown("**Lista de trabajo** (primero lo que más conviene revisar)")
             only = st.toggle("Ver solo los que van a revisión", value=False)
@@ -196,6 +253,14 @@ with tab_mon:
             ]).sort_values("CSI", ascending=False)
             st.dataframe(drift, width="stretch", hide_index=True, column_config={
                 k: st.column_config.NumberColumn(format="%.3f") for k in ("CSI", "Jensen-Shannon", "Umbral JS")})
+            st.markdown("**El lote frente al entrenamiento**")
+            batch.seek(0)
+            lot = pd.read_csv(batch)
+            worst = drift.Variable.iloc[0]
+            options = list(VARIABLES)
+            picked = st.selectbox("Variable (aparece primero la que más cambió)", options, index=options.index(worst),
+                                  format_func=VARIABLES.get, key=f"var_{batch.file_id}")
+            st.altair_chart(against_training(lot, picked), width="stretch")
             for perf in rep.get("performance", []):
                 st.markdown(f"**Desempeño con precios reales** · {icons.get(perf['status'], perf['status'])}")
                 p1, p2, p3, p4 = st.columns(4)

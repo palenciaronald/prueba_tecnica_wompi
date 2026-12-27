@@ -3,6 +3,8 @@
 > **Documentos.** Este README es la guía para ejecutar y revisar. El detalle completo (metodología, resultados, errores, impacto en el
 > negocio, arquitectura y monitoreo) está en el [reporte técnico](reports/technical_report.pdf). La versión para negocio está en la
 > [presentación](reports/slides.pdf).
+>
+> **Aplicación en línea:** <https://precioinmuebles.streamlit.app/>
 
 ## 1. Descripción general del problema y de la solución
 
@@ -169,6 +171,16 @@ Otros comandos:
 - `monitor`: PSI, CSI y Jensen-Shannon al puntuar, y desempeño y costo cuando llegan los precios.
 - `simulate`: simulación de monitoreo con la producción simulada.
 - Interfaz web: `uv run streamlit run app/streamlit_app.py`. Usa la misma función `predict_frame`; ciudad y tipo se eligen en listas.
+
+### La aplicación
+
+En línea en <https://precioinmuebles.streamlit.app/>. Para probarla, usa los archivos de
+[`app/archivos_prueba/`](app/archivos_prueba/) (también se descargan desde la barra lateral). Son **sintéticos**: muestran cómo
+funciona y no miden el desempeño del modelo.
+
+![Lote de inmuebles](reports/figures/app_lote.png)
+
+![Monitoreo de un lote con falla](reports/figures/app_monitoreo.png)
 
 **Flujo semanal completo** (opcional): `pipeline/run_dag.sh score_weekly 2026-01-05 --conf '{"week": 1}'` corre ingesta, dbt staging
 con pruebas de calidad, predicción, dbt marts y monitoreo. `retrain` espera una aprobación manual. Ver `pipeline/README.md`.

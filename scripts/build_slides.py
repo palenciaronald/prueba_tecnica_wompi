@@ -1,4 +1,4 @@
-"""Build reports/slides.pdf: 7 slides plus 4 annexes.
+"""Build reports/slides.pdf: 7 slides plus 5 annexes.
 
 The cover is added only if docs/enunciado/portada.png exists (page 1 of the statement, not versioned).
 Result figures are read from reports/artifacts/ and config/business.yaml.
@@ -30,6 +30,7 @@ ARTIFACTS = REPORTS / "artifacts"
 DARK, LIGHT, PALE, INK, MUTED, WARN = "#01845C", "#AAEBA9", "#EEFAEE", "#1C2B26", "#5F6F69", "#B4542D"
 W, H = 13.333, 7.5
 MAIN = 7
+APP = "https://precioinmuebles.streamlit.app/"
 
 results = json.loads((ARTIFACTS / "test_results.json").read_text(encoding="utf-8"))
 cv, test = results["cv_metrics"], results["test_metrics"]
@@ -108,8 +109,9 @@ def table(ax, x, y, widths, rows, height=0.46, size=13, bold_rows=()):
             left += w
 
 
-def picture(fig, name, x, y, w, h):
+def picture(fig, name, x, y, w, h, left=0.0):
     img = mpimg.imread(FIGURES / name)
+    img = img[:, int(img.shape[1] * left):]  # "left" drops that share of the width (app sidebar)
     ih, iw = img.shape[:2]
     scale = min(w / iw, h / ih)
     pw, ph = iw * scale, ih * scale
@@ -144,6 +146,7 @@ def cover():
     iax.axis("off")
     fig.text(0.5, 0.3, "Ronald Palencia", ha="center", va="center", fontsize=26, color="white")
     fig.text(0.5, 0.235, "Científico de Datos / ML Engineer", ha="center", va="center", fontsize=17, color=LIGHT)
+    fig.text(0.5, 0.17, f"Aplicación en línea: {APP}", ha="center", va="center", fontsize=12, color="white", url=APP)
     return fig
 
 
@@ -223,6 +226,7 @@ def solution():
     takeaway(ax, "Si cambian los costos o la capacidad, cambia la regla: el modelo no se vuelve a entrenar.", 0.85)
     text(ax, 0.45, 0.6, "Además, un 5% al azar de lo no revisado se audita para medir el error donde nadie mira.", 12,
          color=MUTED)  # fmt: skip
+    ax.text(0.45, 0.28, f"Probar en línea: {APP}", fontsize=12, color=DARK, fontweight="bold", url=APP)
     return fig
 
 
@@ -389,8 +393,19 @@ def annex_limits():
     return fig
 
 
+def annex_app():
+    fig, ax = new_slide("La aplicación: decidir y vigilar en la misma pantalla", "Anexo E")
+    for x, name, head in [(0.45, "app_lote.png", "Lote: qué revisar primero"),
+                          (6.85, "app_monitoreo.png", "Monitoreo: lote que llegó en m²")]:
+        text(ax, x, 5.98, head, 14, fontweight="bold", color=DARK)
+        picture(fig, name, x, 0.95, 6.0, 4.65, left=0.23)
+    text(ax, 0.45, 0.72, "Datos sintéticos: muestran el funcionamiento, no el desempeño del modelo.", 11, color=MUTED)
+    ax.text(0.45, 0.22, APP, fontsize=13, color=DARK, fontweight="bold", url=APP)
+    return fig
+
+
 SLIDES = [question, cost, solution, model, value, trust, production,
-          annex_architecture, annex_tournament, annex_segments, annex_limits]  # fmt: skip
+          annex_architecture, annex_tournament, annex_segments, annex_limits, annex_app]  # fmt: skip
 if COVER.exists():
     SLIDES.insert(0, cover)
 
