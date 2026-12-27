@@ -2,7 +2,7 @@
 
 Evidence (reports/decision_framework.md): on out-of-fold predictions, forcing every predicted
 ``650000+`` into review sends the best-predicted class to review and leaves the non-reviewed group
-less accurate than average (SC-004 fails). The default is therefore lowest-confidence first, with
+less accurate than average (the acceptance criterion fails). The default is therefore lowest-confidence first, with
 ``always_review_classes`` available as a business override.
 """
 

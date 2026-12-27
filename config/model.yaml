@@ -1,6 +1,6 @@
 seed: 42
 cv_folds: 5
-selection:                    # FR-106: lowest business cost, with QWK not below the best minus the margin
+selection:                    # Lowest business cost, with QWK not below the best minus the margin
   primary_metric: cost_per_1000
   qwk_margin: 0.01
   finalists: 3
@@ -28,7 +28,7 @@ artifacts:
   model_path: models/model.joblib
   metadata_path: models/metadata.json
 
-# Library defaults (FR-113): the tournament runs without hand-set hyperparameters. Only threads, log silencing and the
+# Library defaults: the tournament runs without hand-set hyperparameters. Only threads, log silencing and the
 # iterations logistic regression needs to converge are set here; the seed comes from config/data.yaml.
 # Optimised values are written to config/selected_model.yaml by notebook 06.
 defaults:

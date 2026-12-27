@@ -1,6 +1,6 @@
 """Weekly scoring DAG: ingest, dbt staging (quality tests), ML pipeline (score), curated marts and monitoring.
 
-Local run (SC-104), one week of the SIMULATED production:
+Local run, one week of the SIMULATED production:
 
     pipeline/run_dag.sh score_weekly 2026-01-19 '{"week": 3}'
 

@@ -1,4 +1,4 @@
-"""Evaluation metrics for ordinal classification (FR-007)."""
+"""Evaluation metrics for ordinal classification."""
 
 from __future__ import annotations
 

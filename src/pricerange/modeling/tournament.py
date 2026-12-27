@@ -93,7 +93,7 @@ def run_tournament(X: pd.DataFrame, y, folds, candidates=None, text_modes=None, 
 
 
 def select_finalists(summary: pd.DataFrame, cost_col: str = "cost_per_1000") -> tuple[pd.DataFrame, float]:
-    """FR-106: among the non-baseline variants whose QWK is at least ``best - qwk_margin``, the ``finalists`` with
+    """Among the non-baseline variants whose QWK is at least ``best - qwk_margin``, the ``finalists`` with
     the lowest cost. Returns (finalists, qwk threshold). Uses cross-validation results only."""
     cfg = load_config("model")["selection"]
     s = summary[~summary.baseline]
@@ -103,7 +103,7 @@ def select_finalists(summary: pd.DataFrame, cost_col: str = "cost_per_1000") -> 
 
 
 def business_metrics(y, oof: np.ndarray, folds, biz: dict | None = None) -> dict:
-    """Business cost of a variant from its out-of-fold probabilities (FR-101, FR-102).
+    """Business cost of a variant from its out-of-fold probabilities.
 
     The probabilities are calibrated with a temperature learned on the other folds (see ``calibration``), the
     cost rule is applied inside each validation fold with the review capacity of ``config/business.yaml``, and

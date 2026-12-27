@@ -1,4 +1,4 @@
-"""Partitions: 80% development, 10% test and 10% simulated production (FR-116).
+"""Partitions: 80% development, 10% test and 10% simulated production.
 
 ``make_split`` is the original stratified 80/20 split of iteration 1 (the 80% is unchanged). The 20% is then
 halved, stratified and with the same seed: one half is the test partition (used once, notebook 07) and the

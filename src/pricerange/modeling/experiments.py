@@ -32,7 +32,7 @@ def compare_to_reference(results: dict[str, pd.DataFrame], reference: str) -> pd
     """Mean metrics per configuration and the paired change against ``reference`` (same folds).
 
     ``supera_variacion`` is True when the mean change in QWK is larger, in absolute value, than the standard
-    deviation of the reference QWK across folds (the criterion of FR-107).
+    deviation of the reference QWK across folds (the selection criterion).
     """
     ref = results[reference]
     ref_std = float(ref["qwk"].std(ddof=1))

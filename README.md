@@ -218,7 +218,7 @@ datos y de ML.
 **Flujo de trabajo**
 
 1. Discuto el problema con el asistente y decido el enfoque.
-2. Las decisiones se convierten en especificación, plan y tareas (`specs/`).
+2. Las decisiones se convierten en especificación, plan y tareas.
 3. Las ejecutan agentes separados por fase: negocio, comprensión de datos, preparación, torneo, evaluación y productización.
 4. Reviso cada iteración y pido ajustes.
 
@@ -227,7 +227,7 @@ datos y de ML.
 ```mermaid
 flowchart TB
     A["Autor<br/>discute el problema, decide y revisa"] --> B["Método: Spec Kit<br/>constitución → especificación → plan → tareas"]
-    C[("Contexto compartido<br/>CLAUDE.md, constitución, specs, memoria")] -.-> B
+    C[("Contexto compartido<br/>reglas, especificaciones, memoria")] -.-> B
     C -.-> O
     B --> O["Orquestador<br/>un agente a la vez, con compuerta GO / NO-GO"]
     subgraph F["Agentes por fase"]
@@ -239,8 +239,8 @@ flowchart TB
     K --> A
 ```
 
-Las especificaciones, planes y tareas están en `specs/`. La configuración de los asistentes, los agentes y las plantillas de Spec Kit
-es local y no se versiona en este repositorio.
+Las especificaciones, la configuración de los asistentes, los agentes y las plantillas son documentos de trabajo locales y no se
+versionan en este repositorio.
 
 > **Proyecto abierto.** El harness se está construyendo en [spec-kit-ml](https://github.com/palenciaronald/spec-kit-ml): un harness
 > agéntico, guiado por especificaciones, para todo el ciclo de vida de ML. Si quieren colaborar en su construcción, son bienvenidos.

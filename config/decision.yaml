@@ -1,6 +1,6 @@
 # Assumptions: over/under-estimation cost the same; cost grows with rank distance.
 review_capacity: 0.30
-# Empty by default: forcing predicted 650000+ into review failed SC-004 (see reports/decision_framework.md).
+# Empty by default: forcing predicted 650000+ into review failed the acceptance criterion (see reports/decision_framework.md).
 always_review_classes: []
 # 30th percentile of out-of-fold confidence on the training partition (no test data involved).
 confidence_threshold: 0.4913

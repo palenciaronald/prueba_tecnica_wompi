@@ -40,9 +40,11 @@ models/candidate/
 !tracking/runs.csv
 !pipeline/dbt/seeds/*.csv
 
-# Configuración local de asistentes de IA y de Spec Kit (no se publica)
+# Configuración local y documentos de trabajo (no se publican)
 .claude/
 .kiro/
 .specify/
+specs/
+CLAUDE.md
 !app/archivos_prueba/*.csv
 entrega/

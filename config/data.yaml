@@ -38,7 +38,7 @@ categorical_columns: [city, homeType, hasSpa]
 boolean_columns: [hasSpa]
 seed: 42
 test_size: 0.2          # original hold-out of iteration 1 (the 80% development set is unchanged)
-holdout_split: 0.5      # the 20% is halved: 10% test and 10% simulated production (FR-116)
+holdout_split: 0.5      # the 20% is halved: 10% test and 10% simulated production
 cv_folds: 5
 # Physically impossible values (not merely unusual ones): inference rejects a batch that contains them.
 impossible_ranges:

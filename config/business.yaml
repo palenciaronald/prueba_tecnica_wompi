@@ -1,4 +1,4 @@
-# Business assumptions (FR-101, FR-102). ALL VALUES ARE ASSUMPTIONS in relative cost units, not data.
+# Business assumptions. ALL VALUES ARE ASSUMPTIONS in relative cost units, not data.
 # They must be validated with the business before relying on the absolute numbers.
 unit: relative cost units (1 = cost of one detailed review)
 review_cost: 1.0              # cost of reviewing one property in detail

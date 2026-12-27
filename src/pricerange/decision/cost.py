@@ -1,4 +1,4 @@
-"""Business cost of a review policy (FR-101 to FR-103).
+"""Business cost of a review policy.
 
 Costs are assumptions declared in ``config/business.yaml``. A property is either reviewed (it costs
 ``review_cost`` and, by assumption, ends with the right range) or handled with the estimate, which costs
