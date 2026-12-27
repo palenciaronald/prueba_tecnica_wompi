@@ -12,6 +12,6 @@ limitado a la rama `main` del repositorio (solo `s3:PutObject` sobre `models/*` 
 
 Si las variables no existen, la publicación se omite sin fallar.
 
-## Verificación pendiente
-- Las versiones de las acciones (`actions/checkout@v4`, `astral-sh/setup-uv@v5`, `aws-actions/configure-aws-credentials@v4`) y la plantilla
-  no se han ejecutado en GitHub ni en AWS: por verificar.
+## Alcance
+La integración continua (`ci.yml`) corre en GitHub. La plantilla y el paso de publicación a AWS de `deploy.yml` son un diseño que no
+se ha ejecutado contra una cuenta.

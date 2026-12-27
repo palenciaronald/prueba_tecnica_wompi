@@ -137,3 +137,17 @@ if (ART / "diagnostic.json").exists():
     fig.savefig(FIG / "diag_segment_errors.png", dpi=150)
     plt.close(fig)
     print("segmentation and diagnosis figures written")
+
+# Response variable: share of each price range (development set)
+share = dev["priceRange"].value_counts(normalize=True).reindex(order) * 100
+fig, ax = plt.subplots(figsize=(7, 3.2))
+bars = ax.bar(["0–250k", "250–350k", "350–450k", "450–650k", "650k o más"], share, color="#2262ab", width=0.68)
+ax.bar_label(bars, labels=[f"{v:.1f} %".replace(".", ",") for v in share], padding=3, fontsize=9)
+ax.set_ylim(0, share.max() * 1.18)
+ax.set_yticks([])
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.tick_params(length=0, labelsize=9)
+ax.set_xlabel("rango de precio", fontsize=9)
+plt.tight_layout()
+plt.savefig(FIG / "target_distribution.png", dpi=200)
+plt.close(fig)

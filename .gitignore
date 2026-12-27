@@ -39,3 +39,8 @@ models/candidate/
 !reports/artifacts/*.csv
 !tracking/runs.csv
 !pipeline/dbt/seeds/*.csv
+
+# Configuración local de asistentes de IA y de Spec Kit (no se publica)
+.claude/
+.kiro/
+.specify/

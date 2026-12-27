@@ -99,10 +99,28 @@ tratarse como una regresión y la regla de revisión usaría el error en dinero.
 El modelo apoya al analista; no fija el precio de venta. Todo el flujo se ejecuta en local. La arquitectura
 en la nube es un diseño: \textbf{nada está desplegado}.
 
+\subsection{Dónde ver el detalle}
+Este informe resume. El análisis completo, con el código, las salidas y las gráficas que por extensión no caben aquí, está
+en los notebooks ejecutados de la carpeta \texttt{notebooks/}:
+\begin{table}[H]\centering\small
+\begin{tabular}{ll}
+\toprule \textbf{Para profundizar en} & \textbf{Notebook}\\ \midrule
+Todo el recorrido en un solo lugar & \texttt{00\_resumen}\\
+Caso de negocio y matriz de costos & \texttt{01\_caso\_negocio}\\
+Análisis descriptivo y exploratorio & \texttt{02\_eda}\\
+Validación, enmascarado y particiones & \texttt{03\_preprocesamiento}\\
+Construcción y selección de variables & \texttt{04\_features}\\
+Torneo de modelos y optimización & \texttt{05\_torneo}, \texttt{06\_optimizacion}\\
+Calibración, errores, sensibilidad e interpretación & \texttt{07\_validacion\_interpretacion}\\
+Registro del modelo e inferencia & \texttt{08\_registro\_modelo}, \texttt{09\_inferencia}\\ \bottomrule
+\end{tabular}
+\caption{Guía hacia el detalle.}
+\end{table}
+
 %=============================================================
 \section{Revisión de literatura}
 El diseño se apoya en siete cuerpos de literatura. De cada referencia se revisó el resumen o la ficha
-bibliográfica; el estado de verificación de cada una está en \texttt{docs/literature.md}.
+bibliográfica.
 
 \subsection{Precios hedónicos}
 La idea de que el precio de un bien diferenciado se explica por sus características medidas, cada una con un
@@ -205,13 +223,10 @@ Patios y porches & 0,67 & 0,99 & 0 & 0 & 8\\ \bottomrule
 \end{table}
 
 \subsection{Variable respuesta}
-\begin{table}[H]\centering\small
-\begin{tabular}{lccccc}
-\toprule \textbf{Rango} & 0--250k & 250--350k & 350--450k & 450--650k & 650k o más\\ \midrule
-Proporción & $12{,}5\%$ & $23{,}6\%$ & $23{,}0\%$ & $22{,}7\%$ & $18{,}2\%$\\ \bottomrule
-\end{tabular}
-\caption{Distribución de los rangos. El desbalance es moderado.}
-\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{target_distribution.png}
+\caption{Distribución de los rangos (desarrollo). El desbalance es moderado.}
+\end{figure}
 
 \subsection{Distribuciones}
 \begin{figure}[H]\centering
@@ -362,22 +377,28 @@ Señales del texto & 11 & 10 & Longitud, palabras y descripción vacía, más in
 \caption{Variables por familia.}
 \end{table}
 
-Cada grupo se midió con y sin él en las mismas particiones, con LightGBM como sonda. La variación del kappa entre
-particiones es $0{,}0051$.
-
-\begin{table}[H]\centering\small
-\begin{tabularx}{\textwidth}{Yccl}
-\toprule \textbf{Cambio} & $\boldsymbol{\Delta}$ \textbf{kappa} & \textbf{¿Supera la variación?} & \textbf{Decisión}\\ \midrule
-Quitar las originales & $-0{,}0141$ & Sí & Se quedan\\
-Quitar las geográficas & $-0{,}0061$ & Sí & Se quedan\\
-Quitar ratios & $-0{,}0010$ & No & Se quedan\\
-Quitar categorías & $-0{,}0024$ & No & Se quedan\\
-Quitar señales de texto & $-0{,}0022$ & No & Se quedan\\
-Agregar precio medio de 10 vecinos (sin fuga) & $+0{,}0038$ & No & No se adopta\\
-Quitar tres redundantes o ligadas al precio & $+0{,}0001$ & No & Se quitan\\ \bottomrule
+Cada grupo se midió con y sin él en las mismas particiones.
+La variación entre particiones ($0{,}0051$) es la vara para medir el ruido: un cambio menor no se distingue del azar.
+Pero no es el único criterio. Para \textbf{sacar} algo que ya está se exige además un motivo conceptual, porque no ver
+diferencia no prueba que una variable no sirva. Para \textbf{agregar} algo nuevo se exige que supere la variación,
+porque sumar complejidad pide evidencia.
+\begin{table}[H]\centering\footnotesize
+\begin{tabularx}{\textwidth}{p{4.1cm}ccY}
+\toprule \textbf{Cambio} & \textbf{$\Delta$ kappa} & \textbf{¿Supera?} & \textbf{Decisión y motivo}\\ \midrule
+Quitar las originales & $-0{,}0141$ & Sí & \textbf{Se quedan:} sin ellas el modelo empeora claramente\\
+Quitar las geográficas & $-0{,}0061$ & Sí & \textbf{Se quedan:} la ubicación es de lo que más pesa en el precio\\
+Quitar ratios & $-0{,}0010$ & No & \textbf{Se quedan:} resumen tamaño y zona; nada indica que hagan daño\\
+Quitar categorías & $-0{,}0024$ & No & \textbf{Se quedan:} distinguen ciudad y tipo de inmueble, necesarios para revisar segmentos\\
+Quitar señales de texto & $-0{,}0022$ & No & \textbf{Se quedan:} aportan datos del anuncio que no están en otras columnas, a bajo costo\\
+Agregar precio medio de 10 vecinos & $+0{,}0038$ & No & \textbf{No entra:} la mejora no supera el ruido y obliga a mantener precios de referencia\\
+Quitar tres variables & $+0{,}0001$ & No & \textbf{Se quitan:} motivo conceptual (abajo) y no cuesta desempeño\\ \bottomrule
 \end{tabularx}
-\caption{Aporte de cada grupo de variables.}
+\caption{Aporte de cada grupo de variables y decisión.}
 \end{table}
+Las tres que salen son: \texttt{home\_age}, que es el año de construcción al revés, y \texttt{log\_lot}, que es el tamaño del
+lote en otra escala (para un árbol ambas repiten información); y \texttt{kw\_priceamt}, que marca que el anuncio traía un
+precio y es por tanto un rastro de la respuesta. El modelo queda con 50 variables. La medición se hizo con LightGBM como
+sonda, no con el modelo final.
 
 \subsection{Torneo de modelos}
 \textbf{Protocolo.} Todas las variantes usan las mismas 50 variables, las mismas 5 particiones, los parámetros por
@@ -388,31 +409,41 @@ descripción vectorizada (TF-IDF y reducción a 40 componentes) se prueba en un 
 \textbf{Regla de selección, fijada antes.} Menor costo por 1.000 inmuebles entre las variantes con kappa a menos de
 $0{,}01$ del mejor. Pasan tres a optimización.
 
-\begin{table}[H]\centering\small
-\begin{tabular}{rlcccc}
-\toprule \textbf{\#} & \textbf{Variante} & \textbf{Costo por 1.000} & \textbf{Kappa} & \textbf{Acierto} & \textbf{Ajuste (s)}\\ \midrule
-\textbf{1} & \textbf{CatBoost ordinal} & \textbf{825 $\pm$ 32} & \textbf{0,827} & \textbf{0,638} & \textbf{6,08}\\
-2 & LightGBM multinomial & 841 $\pm$ 39 & 0,812 & 0,624 & 0,95\\
-3 & LightGBM ordinal & 846 $\pm$ 31 & 0,822 & 0,626 & 0,80\\
-4 & CatBoost multinomial & 853 $\pm$ 39 & 0,819 & 0,624 & 4,48\\
-5 & Random forest & 860 $\pm$ 28 & 0,810 & 0,618 & 0,21\\
-6 & XGBoost multinomial & 880 $\pm$ 21 & 0,808 & 0,609 & 0,38\\
-7 & XGBoost ordinal & 881 $\pm$ 48 & 0,814 & 0,620 & 0,39\\
-8 & Extra trees & 889 $\pm$ 25 & 0,795 & 0,602 & 0,16\\
-9 & XGBoost ordinal + texto & 908 $\pm$ 34 & 0,811 & 0,600 & 0,75\\
-10 & LightGBM regresión redondeada & 908 $\pm$ 23 & 0,826 & 0,618 & 0,76\\
-11 & LightGBM regresión redondeada + texto & 928 $\pm$ 14 & 0,820 & 0,609 & 1,06\\
-12 & Logística ordinal + texto & 939 $\pm$ 17 & 0,800 & 0,584 & 0,04\\
-13 & Logística multinomial & 964 $\pm$ 24 & 0,788 & 0,571 & 0,04\\
-14 & Logística ordinal & 968 $\pm$ 28 & 0,791 & 0,574 & 0,03\\
-15 & Ridge redondeada + texto & 1.046 $\pm$ 23 & 0,783 & 0,550 & 0,02\\
-16 & Ridge redondeada & 1.075 $\pm$ 12 & 0,769 & 0,537 & 0,02\\
-17 & Vecinos por ubicación (referencia) & 1.117 $\pm$ 35 & 0,712 & 0,532 & 0,01\\
-18 & Clase más frecuente (referencia) & 3.073 $\pm$ 44 & 0,000 & 0,236 & 0,00\\
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rlccccccc}
+\toprule \textbf{\#} & \textbf{Variante} & \textbf{Costo por 1.000} & \textbf{Kappa} & \textbf{Acierto} & \textbf{$\pm$1 rango} & \textbf{AUC} & \textbf{F1 macro} & \textbf{Recall $<$250k}\\ \midrule
+\textbf{1} & \textbf{CatBoost ordinal} & \textbf{825 $\pm$ 32} & \textbf{0{,}827} & \textbf{0{,}638} & \textbf{0{,}953} & \textbf{0{,}885} & \textbf{0{,}641} & \textbf{0{,}498}\\
+2 & LightGBM multinomial & 841 $\pm$ 39 & 0{,}812 & 0{,}624 & 0{,}945 & 0{,}877 & 0{,}627 & 0{,}503\\
+3 & LightGBM ordinal & 846 $\pm$ 31 & 0{,}822 & 0{,}626 & 0{,}949 & 0{,}878 & 0{,}631 & 0{,}504\\
+4 & CatBoost multinomial & 853 $\pm$ 39 & 0{,}819 & 0{,}624 & 0{,}948 & 0{,}881 & 0{,}629 & 0{,}513\\
+5 & Random forest & 860 $\pm$ 28 & 0{,}810 & 0{,}618 & 0{,}943 & 0{,}874 & 0{,}621 & 0{,}490\\
+6 & XGBoost multinomial & 880 $\pm$ 21 & 0{,}808 & 0{,}609 & 0{,}942 & 0{,}871 & 0{,}614 & 0{,}514\\
+7 & XGBoost ordinal & 881 $\pm$ 48 & 0{,}814 & 0{,}620 & 0{,}946 & 0{,}869 & 0{,}625 & 0{,}502\\
+8 & Extra trees & 889 $\pm$ 25 & 0{,}795 & 0{,}602 & 0{,}935 & 0{,}865 & 0{,}606 & 0{,}501\\
+9 & XGBoost ordinal + texto & 908 $\pm$ 34 & 0{,}811 & 0{,}600 & 0{,}950 & 0{,}866 & 0{,}603 & 0{,}448\\
+10 & LightGBM regresión redondeada & 908 $\pm$ 23 & 0{,}826 & 0{,}618 & 0{,}958 & 0{,}873 & 0{,}625 & 0{,}495\\
+11 & LightGBM regresión redondeada + texto & 928 $\pm$ 14 & 0{,}820 & 0{,}609 & 0{,}958 & 0{,}871 & 0{,}615 & 0{,}468\\
+12 & Logística ordinal + texto & 939 $\pm$ 17 & 0{,}800 & 0{,}584 & 0{,}946 & 0{,}862 & 0{,}588 & 0{,}443\\
+13 & Logística multinomial & 964 $\pm$ 24 & 0{,}788 & 0{,}571 & 0{,}935 & 0{,}856 & 0{,}572 & 0{,}421\\
+14 & Logística ordinal & 968 $\pm$ 28 & 0{,}791 & 0{,}574 & 0{,}939 & 0{,}857 & 0{,}578 & 0{,}433\\
+15 & Ridge redondeada + texto & 1.046 $\pm$ 23 & 0{,}783 & 0{,}550 & 0{,}951 & 0{,}850 & 0{,}554 & 0{,}392\\
+16 & Ridge redondeada & 1.075 $\pm$ 12 & 0{,}769 & 0{,}537 & 0{,}943 & 0{,}841 & 0{,}543 & 0{,}388\\
+17 & Vecinos por ubicación (referencia) & 1.117 $\pm$ 35 & 0{,}712 & 0{,}532 & 0{,}894 & 0{,}801 & 0{,}535 & 0{,}462\\
+18 & Clase más frecuente (referencia) & 3.073 $\pm$ 44 & 0{,}000 & 0{,}236 & 0{,}591 & 0{,}500 & 0{,}076 & 0{,}000\\
 \bottomrule
-\end{tabular}
-\caption{Las 18 variantes del torneo, validación cruzada (media $\pm$ desviación entre particiones). El tiempo es por partición.}
+\end{tabular}}
+\caption{Las 18 variantes del torneo, validación cruzada. Costo: media $\pm$ desviación entre particiones. AUC: cada rango frente al resto, promedio.}
 \end{table}
+Se decide por costo; las demás métricas son controles.
+
+\begin{keybox}
+\textbf{Alcance de estas métricas.} Son suficientes para el problema y el caso de negocio planteados, y son un punto de
+partida que se puede mejorar. Con más tiempo y, sobre todo, con \textbf{más información} (área construida, precio exacto,
+estado del inmueble y fecha de venta) cabe esperar una mejor estimación. Ya en producción, los precios reales que van
+llegando permiten medir el modelo, reentrenarlo e iterar, con aprobación antes de cambiar la versión vigente. Solo
+acumular más filas del mismo tipo aportaría poco: la curva de aprendizaje ya se está aplanando.
+\end{keybox}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.9\textwidth]{tournament_cost.png}
@@ -695,18 +726,31 @@ El índice de estabilidad compara la distribución de un lote ($a_j$) con la de 
 \]
 Se calcula para las predicciones (PSI) y para cada variable (CSI). Los umbrales son los de uso habitual y se
 tratan como supuestos.
+
+Como segunda señal se calcula la divergencia de \textbf{Jensen-Shannon} entre la distribución de referencia $P$ y la del
+lote $Q$, con $M=(P+Q)/2$:
+\[
+\mathrm{JS}(P,Q)=\tfrac12\,\mathrm{KL}(P\,\|\,M)+\tfrac12\,\mathrm{KL}(Q\,\|\,M),\qquad 0\le \mathrm{JS}\le 1 .
+\]
+Su umbral no es un número fijo: se simulan $10.000$ lotes del mismo tamaño desde la distribución de entrenamiento y se
+toma el valor que el azar solo supera con probabilidad $0{,}05$, repartida entre las 14 comparaciones (13 variables y la
+predicción). Así distingue el ruido de un cambio. No es por sí sola una medida de gravedad: con lotes grandes marca
+cambios muy pequeños. Por eso la alerta y la acción las siguen definiendo el PSI y el CSI.
 \begin{table}[H]\centering\small
 \begin{tabularx}{\textwidth}{YlY}
 \toprule \textbf{Señal} & \textbf{Cuándo} & \textbf{Umbral}\\ \midrule
 PSI de predicciones y CSI de variables & Al puntuar & Aviso 0,10; alerta 0,25\\
 Acierto y kappa contra el precio real & Al llegar las ventas & Acierto $<0{,}55$ o kappa $<0{,}70$\\
+Jensen-Shannon por variable y predicción & Al puntuar & Sobre el ruido simulado (aviso)\\
 Muestra de auditoría (5\% de lo no revisado) & Al llegar las ventas & 10 puntos bajo lo no revisado\\ \bottomrule
 \end{tabularx}
 \caption{Señales y umbrales.}
 \end{table}
 
 Se simuló una falla: en la semana 3 el lote llega en metros cuadrados en lugar de pies cuadrados. Solo esa
-semana alertó al puntuar (PSI $0{,}406$; CSI del tamaño del lote $6{,}68$) y, con los precios, acertó $40{,}3\%$
+semana alertó al puntuar (PSI $0{,}406$; CSI del tamaño del lote $6{,}68$). Jensen-Shannon marcó
+esa misma semana el tamaño del lote ($0{,}712$ frente a un umbral de $0{,}016$) y las predicciones ($0{,}070$ frente a
+$0{,}010$), y nada en las otras tres. Con los precios, ese lote, acertó $40{,}3\%$
 contra $61\%$ a $70\%$ de las demás.
 \begin{figure}[H]\centering
 \includegraphics[width=0.85\textwidth]{monitoring_simulation.png}
@@ -732,6 +776,19 @@ cada cifra. Los datos no se publican.
 \item \textbf{Entrenamiento.} El modelo entregado usa el 80\% de los datos.
 \end{itemize}
 
+\subsection{Trabajo futuro}
+\begin{enumerate}
+\item \textbf{Discusión y validación con negocio (lo primero).} Confirmar cuánto cuesta revisar, cuánto cuesta
+equivocarse, si subestimar pesa igual que sobrestimar y cuál es la capacidad real. De esto depende la regla.
+\item \textbf{Ingeniería de ML.} Desplegar el modelo y montar los servicios según la arquitectura que se elija,
+completar el ciclo de CI/CD (las pruebas ya corren en GitHub Actions; falta el despliegue), el registro de versiones,
+las aprobaciones y la observabilidad.
+\item \textbf{Validación del modelo en producción.} Piloto en sombra, comparación con los precios reales, auditoría de
+lo no revisado y seguimiento de la deriva.
+\item \textbf{Iteraciones con datos nuevos.} Reentrenar con fecha de corte y con las variables que hoy faltan: área
+construida, estado del inmueble, precio exacto y fecha.
+\end{enumerate}
+
 \section{Conclusiones y recomendaciones}
 \subsection{Qué se respondió}
 \begin{itemize}
@@ -748,18 +805,11 @@ demostrable.
 \subsection{Qué se recomienda}
 Adoptarlo como apoyo al analista, no como fijador de precios, con un piloto en sombra antes de cambiar el proceso. Los
 inmuebles del rango más barato y los construidos antes de 1970 merecen especial atención: es donde más se equivoca.
-\subsection{Qué no está demostrado}
-\begin{itemize}[nosep]
-\item Que la regla de costo esperado supere a la de menor confianza.
-\item El desempeño en datos futuros o en otros mercados.
-\item Los costos, la capacidad y que la revisión siempre acierte.
-\item Que la arquitectura funcione en la nube: no se ha desplegado.
-\end{itemize}
 \subsection{Siguientes pasos}
 \begin{enumerate}[nosep]
 \item Negocio: confirmar los tres números que mueven la decisión (revisar, equivocarse y capacidad).
-\item Datos: capturar área construida, estado del inmueble, precio exacto y fecha.
-\item Ciencia de datos: piloto en sombra, auditoría del 5\% y reentrenamiento con fecha de corte.
+\item Ingeniería de ML: desplegar el flujo semanal y completar el CI/CD.
+\item Ciencia de datos: validar en producción con un piloto en sombra e iterar con datos nuevos.
 \end{enumerate}
 
 %=============================================================
@@ -841,6 +891,35 @@ Spec Kit & Método de desarrollo guiado por especificaciones\\ \bottomrule
 tareas; agentes por fase (negocio, datos, preparación, torneo, evaluación y productización) las ejecutan; el autor
 revisa cada iteración y pide ajustes. \textbf{Controles:} las cifras salen de código ejecutado en el repositorio, hay
 pruebas automáticas y las referencias se verifican por resumen o ficha antes de citarlas.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\footnotesize,
+  caja/.style={draw=marca, rounded corners=2pt, align=center, minimum height=0.95cm, inner sep=4pt},
+  fase/.style={draw=marca, fill=marca!8, rounded corners=2pt, align=center, minimum height=0.75cm, minimum width=2.05cm, font=\scriptsize},
+  f/.style={->, >=stealth, draw=marca, thick}]
+\node[caja, text width=7cm] (autor) at (0,0) {\textbf{Autor}\\ discute el problema, decide y revisa};
+\node[caja, text width=7cm] (sdd) at (0,-1.55) {\textbf{Método: Spec Kit}\\ constitución, especificación, plan y tareas};
+\node[caja, dashed, text width=3.3cm] (ctx) at (6,-2.3) {\textbf{Contexto compartido}\\ CLAUDE.md, constitución,\\ specs y memoria};
+\node[caja, text width=7cm] (orq) at (0,-3.1) {\textbf{Orquestador}\\ un agente a la vez, con compuerta GO / NO-GO};
+\foreach \n/\x/\t in {a/-5.6/Negocio, b/-3.36/Datos, c/-1.12/Preparación, d/1.12/Torneo, e/3.36/Evaluación, g/5.6/Productización}
+  \node[fase] (\n) at (\x,-4.75) {\t};
+\node[caja, text width=9cm] (ctl) at (0,-6.3) {\textbf{Controles}\\ pruebas, cifras desde código y referencias verificadas};
+\draw[f] (autor) -- (sdd); \draw[f] (sdd) -- (orq); \draw[f] (orq.south) -- (0,-4.05);
+\draw[marca, thick] (-5.6,-4.05) -- (5.6,-4.05);
+\foreach \n in {a,b,c,d,e,g} \draw[f] (\n |- 0,-4.05) -- (\n.north);
+\foreach \n in {a,b,c,d,e,g} \draw[marca, thick] (\n.south) -- (\n |- 0,-5.45);
+\draw[marca, thick] (-5.6,-5.45) -- (5.6,-5.45); \draw[f] (0,-5.45) -- (ctl.north);
+\draw[f] (ctl.west) -- (-6.9,-6.3) -- (-6.9,0) -- (autor.west);
+\draw[f, dashed] (ctx.west) -- (sdd.east); \draw[f, dashed] (ctx.west) -- (orq.east);
+\end{tikzpicture}
+\caption{Arquitectura del \emph{harness} usado en este proyecto.}
+\end{figure}
+
+\begin{keybox}
+\textbf{Proyecto abierto.} El \emph{harness} se está construyendo en \emph{spec-kit-ml}, un entorno agéntico guiado por
+especificaciones para todo el ciclo de vida de ML. Si quieren colaborar en su construcción, son bienvenidos:
+\url{https://github.com/palenciaronald/spec-kit-ml}.
+\end{keybox}
 
 %=============================================================
 \addcontentsline{toc}{section}{Referencias}

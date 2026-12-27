@@ -14,6 +14,7 @@ uv run python -m pricerange.cli simulate --lake-dir lake                        
 |---|---|---|---|
 | PSI de predicciones | Distribución de la clase estimada contra la fuera de fold del entrenamiento | Al puntuar cada lote | aviso 0,10; alerta 0,25 |
 | CSI de variables | PSI por variable de entrada (deciles del entrenamiento; categorías con 0,5% o más) | Al puntuar cada lote | aviso 0,10; alerta 0,25 |
+| Jensen-Shannon | Divergencia (0 a 1) de cada variable y de las predicciones | Al puntuar cada lote | aviso sobre el ruido simulado para lotes de ese tamaño; no cambia la acción |
 | Desempeño real | Precio cruzado con la **última predicción anterior a la venta** del mismo `uid`; acierto, ±1, kappa, costo por 1.000 | Cuando llegan los precios | acierto < 0,55 o kappa < 0,70 |
 | Muestra de auditoría | 5% al azar de los no revisados se revisa igual; su acierto es una medida sin sesgo de revisión | Cuando llegan los precios | menos de 20 auditados: no se reporta |
 

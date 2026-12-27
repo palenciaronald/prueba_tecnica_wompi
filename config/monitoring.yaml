@@ -4,6 +4,12 @@ psi_alert: 0.25
 csi_warn: 0.10
 csi_alert: 0.25
 min_batch_size: 30
+# Jensen-Shannon: second signal next to PSI/CSI. The threshold is not a fixed number: it is what batches of the same size
+# drawn from the training distribution exceed with probability family_alpha (shared across the variables compared).
+js:
+  family_alpha: 0.05
+  n_sim: 10000
+  seed: 42
 performance:
   min_accuracy: 0.55
   min_qwk: 0.70

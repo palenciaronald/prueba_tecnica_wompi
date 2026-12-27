@@ -1,5 +1,9 @@
 # Clasificación del rango de precio de inmuebles (`priceRange`)
 
+> **Documentos.** Este README es la guía para ejecutar y revisar. El detalle completo (metodología, resultados, errores, impacto en el
+> negocio, arquitectura y monitoreo) está en el [reporte técnico](reports/technical_report.pdf). La versión para negocio está en la
+> [presentación](reports/slides.pdf).
+
 ## 1. Descripción general del problema y de la solución
 
 Una plataforma inmobiliaria recibe cada semana un lote de inmuebles nuevos o actualizados. Para cada uno hay que estimar su rango de
@@ -42,6 +46,19 @@ vez sobre todo el 80% de desarrollo (es la de las políticas).
 Las filas de prueba ya se habían visto en una exploración inicial. Por eso su cifra se reporta pero no es una estimación limpia, y no se usó para elegir
 nada. Más detalle en `reports/technical_report.pdf`, en `reports/decision_framework.md` y en la ficha del modelo, `models/model_card.md`.
 
+### Supuestos
+
+| Supuesto | Valor | Dónde se cambia |
+|---|---|---|
+| Frecuencia | un lote por semana (volumen de referencia: unos 10.000 inmuebles) | diagrama de arquitectura |
+| Llegada del precio real | semanas después de la predicción | |
+| Costos | revisar 1; fallar por un rango 2; por dos o más 8; igual si se sobrestima o se subestima | `config/business.yaml` |
+| Capacidad de revisión | hasta el 30% del lote | `config/business.yaml` |
+| La revisión acierta | siempre | `config/business.yaml` |
+| Auditoría | 5% de lo no revisado, al azar y adicional a la capacidad | `config/business.yaml` |
+| Dinero (ilustración) | $50.000 COP por revisión, 52 lotes de 1.000 al año | `config/business.yaml` |
+| Alertas | PSI y CSI 0,10 (aviso) y 0,25 (alerta); acierto mínimo 0,55 y kappa 0,70 | `config/monitoring.yaml` |
+
 ### Cómo revisar esto en 5 minutos
 
 Entrenar y predecir **no necesitan** MLflow, dbt ni Airflow. Basta con `uv sync`; `tests/test_minimal_env.py` lo comprueba bloqueando
@@ -61,13 +78,25 @@ Luego, en este orden:
 
 1. `notebooks/00_resumen.ipynb`: experimentación, evaluación y selección del modelo y de sus hiperparámetros en un solo notebook, con
    enlaces a los demás.
-2. `reports/technical_report.pdf` (fuente en `technical_report.tex`; se compila con `cd reports && tectonic technical_report.tex`): informe completo, con resultados, costo para el negocio y tabla de acciones.
+2. [`reports/technical_report.pdf`](reports/technical_report.pdf): el reporte técnico, con mucho más detalle que este README (fuente en
+   `technical_report.tex`; se compila con `cd reports && tectonic technical_report.tex`).
 3. `docs/architecture/aws_produccion.pdf`: la arquitectura batch en una página (fuente editable en `aws_produccion.drawio`).
 4. `reports/monitoring_simulation.md`: qué alerta suena ante una falla simulada y qué se hace.
+5. [`reports/slides.pdf`](reports/slides.pdf): presentación para negocio.
 
 ## 2. Entorno de ejecución
 
 - Python 3.12 y [`uv`](https://docs.astral.sh/uv/) como gestor (`pyproject.toml` y `uv.lock`).
+- Instalación desde cero:
+
+```bash
+git clone https://github.com/palenciaronald/prueba_tecnica_wompi.git
+cd prueba_tecnica_wompi
+uv sync
+```
+
+- En macOS, LightGBM necesita la librería OpenMP (`brew install libomp`). La usan las pruebas y los notebooks del torneo; entrenar y
+  predecir con el modelo elegido no la cargan.
 - `uv sync` instala lo necesario para entrenar, predecir, la interfaz y las pruebas.
 - Los grupos opcionales solo hacen falta para el flujo completo:
 
@@ -137,7 +166,7 @@ por `scoring_date` y `model_version`.
 
 Otros comandos:
 
-- `monitor`: PSI, CSI, y desempeño y costo cuando llegan los precios.
+- `monitor`: PSI, CSI y Jensen-Shannon al puntuar, y desempeño y costo cuando llegan los precios.
 - `simulate`: simulación de monitoreo con la producción simulada.
 - Interfaz web: `uv run streamlit run app/streamlit_app.py`. Usa la misma función `predict_frame`; ciudad y tipo se eligen en listas.
 
@@ -178,17 +207,50 @@ datos y de ML.
 
 1. Discuto el problema con el asistente y decido el enfoque.
 2. Las decisiones se convierten en especificación, plan y tareas (`specs/`).
-3. Las ejecutan agentes separados por fase: negocio, comprensión de datos, preparación, torneo, evaluación y productización
-   (`.claude/agents/`, `.kiro/agents/`).
+3. Las ejecutan agentes separados por fase: negocio, comprensión de datos, preparación, torneo, evaluación y productización.
 4. Reviso cada iteración y pido ajustes.
+
+**Arquitectura del harness** (tal como se usó en este repositorio)
+
+```mermaid
+flowchart TB
+    A["Autor<br/>discute el problema, decide y revisa"] --> B["Método: Spec Kit<br/>constitución → especificación → plan → tareas"]
+    C[("Contexto compartido<br/>CLAUDE.md, constitución, specs, memoria")] -.-> B
+    C -.-> O
+    B --> O["Orquestador<br/>un agente a la vez, con compuerta GO / NO-GO"]
+    subgraph F["Agentes por fase"]
+        direction LR
+        F1[Negocio] --> F2[Datos] --> F3[Preparación] --> F4[Torneo] --> F5[Evaluación] --> F6[Productización]
+    end
+    O --> F
+    F --> K["Controles<br/>pruebas, cifras desde código, referencias verificadas"]
+    K --> A
+```
+
+Las especificaciones, planes y tareas están en `specs/`. La configuración de los asistentes, los agentes y las plantillas de Spec Kit
+es local y no se versiona en este repositorio.
+
+> **Proyecto abierto.** El harness se está construyendo en [spec-kit-ml](https://github.com/palenciaronald/spec-kit-ml): un harness
+> agéntico, guiado por especificaciones, para todo el ciclo de vida de ML. Si quieren colaborar en su construcción, son bienvenidos.
 
 **Controles:** las cifras salen de código ejecutado en este repositorio, hay pruebas automatizadas y las referencias se verificaron por
 resumen o ficha antes de citarlas. La revisión encontró errores de la IA que se corrigieron; por ejemplo, el torneo se había corrido con
 hiperparámetros fijados a mano aunque la documentación decía que eran los de cada librería, y se repitió.
 
-*Pendiente antes de entregar: mi revisión detallada de la versión más reciente del informe y de la presentación.*
-
 ## 7. Limitaciones y retos encontrados
+
+### Retos
+
+| Reto | Cómo se resolvió |
+|---|---|
+| Algunos anuncios traen el precio escrito en la descripción | Se enmascaran los montos antes de construir variables |
+| El enunciado no dice cuánto cuesta equivocarse | Matriz de costos explícita, configurable y con análisis de sensibilidad |
+| La respuesta tiene orden y el acierto no lo refleja | Modelo ordinal, kappa cuadrático y costo como métrica principal |
+| No hay fechas | Partición estratificada y monitoreo de cambios en producción |
+| Una exploración inicial vio las filas de prueba | Se declara, y las decisiones se toman con validación cruzada |
+| El rango más barato es el más difícil | Se reporta por segmento y la regla de revisión cubre los casos inciertos |
+
+### Limitaciones
 
 - **La prueba no es limpia.** Esas filas se observaron en una exploración inicial. Su cifra se reporta, pero las decisiones se tomaron con validación
   cruzada y con una reserva interna (notebook 06).
@@ -202,12 +264,14 @@ hiperparámetros fijados a mano aunque la documentación decía que eran los de 
 - **Los extremos se confunden con sus vecinos.** El recall del rango más barato es 0,50.
 - **Afinar no ayudó.** Optuna no mejoró sobre los parámetros por defecto en inmuebles reservados. El precio de los vecinos tampoco superó
   la variación entre folds.
-- **Lo que no se probó:** los workflows en GitHub, el despliegue en AWS (nada está desplegado) y la interfaz fuera de local.
+- **Alcance de lo probado:** las pruebas corren en GitHub Actions; el despliegue en AWS no se ha ejecutado (nada está desplegado) y la
+  interfaz solo se ha usado en local.
 
 ## 8. Próximos pasos
 
-1. Validar con negocio los costos, la capacidad y si la matriz debe ser asimétrica.
-2. Capturar el precio exacto de venta para una regresión directa.
-3. Confirmar la regla con los primeros lotes con precio real y la muestra de auditoría.
-4. Reentrenar con el 100% de los datos y con una fecha de corte para validar en el tiempo.
-5. Desplegar con aprobación: S3, MWAA y dbt-athena (plantilla en `infra/`; diseño en `docs/architecture/`).
+1. **Discusión y validación con negocio** (lo primero): costo de revisar y de equivocarse, si la matriz debe ser asimétrica y capacidad
+   real.
+2. **Ingeniería de ML:** desplegar el modelo y sus servicios según la arquitectura (plantilla en `infra/`, diseño en
+   `docs/architecture/`) y completar el CI/CD. Las pruebas ya corren en GitHub Actions; falta el despliegue.
+3. **Validación del modelo en producción:** piloto en sombra, precios reales, auditoría de lo no revisado y deriva.
+4. **Iteraciones con datos nuevos:** reentrenar con fecha de corte, con el precio exacto y el área construida.

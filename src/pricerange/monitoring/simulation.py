@@ -140,11 +140,13 @@ def write_report(res: dict, path, figure_path=None) -> None:
              f"Se puntuaron {res['n_scored']} registros de {res['n_unique_uid']} inmuebles distintos; {res['n_repeated_uid']} llegaron de nuevo "
              "como **inmuebles actualizados** (el mismo `uid` en otro lote). Cada predicción se guarda por `uid`, `scoring_date` y `model_version`.", "",
              "## 1. Al puntuar cada lote (PSI y CSI)", "",
-             "| Semana | Fecha | ¿Falla inyectada? | Registros | PSI de predicciones | Variables en alerta | Alertas | Acción |", "|---|---|---|---|---|---|---|---|"]
+             "| Semana | Fecha | ¿Falla inyectada? | Registros | PSI de predicciones | Variables en alerta | Sobre el umbral JS | Alertas | Acción |",
+             "|---|---|---|---|---|---|---|---|---|"]
     for w in res["weekly"]:
         csi_alert = [k for k, v in w.get("csi", {}).items() if v["status"] == "alert"]
+        js_warn = [f"{k} ({v['value']:.3f} > {v['threshold']:.3f})" for k, v in w.get("js", {}).items() if v["status"] != "ok"]
         lines.append(f"| {w['week']} | {w['scoring_date']} | {'**sí (simulada)**' if w['simulated_drift'] else 'no'} | {w['n']} | "
-                     f"{w['prediction_psi']['value']:.3f} ({w['prediction_psi']['status']}) | {', '.join(csi_alert) or '-'} | "
+                     f"{w['prediction_psi']['value']:.3f} ({w['prediction_psi']['status']}) | {', '.join(csi_alert) or '-'} | {', '.join(js_warn) or '-'} | "
                      f"{len(w['alerts'])} | {' '.join(w['actions']) or 'ninguna'} |")
     for label, rel in res["releases"].items():
         lines += ["", f"## 2. Cuando llegan los precios: {label} (al {rel['as_of']}, {rel['n_prices']} precios)", "",
@@ -162,6 +164,7 @@ def write_report(res: dict, path, figure_path=None) -> None:
               "Con tan pocos inmuebles el intervalo es amplio: la muestra sirve para vigilar la tendencia, no para una cifra puntual.", "",
               "## Cómo leerlo", "",
               "- PSI y CSI avisan **al puntuar**, sin esperar el precio: son la señal temprana. En la semana con la falla se disparan; en las demás no.",
+              "- Jensen-Shannon es una segunda señal: su umbral sale de lotes del mismo tamaño tomados del entrenamiento. No cambia la acción.",
               "- El desempeño real llega con semanas de rezago y confirma si la falla costó acierto.",
               "- La muestra de auditoría (5% de los no revisados, al azar) mide el acierto de lo que se gestiona con la estimación sin el sesgo de la revisión; "
               "su costo de revisión ya está incluido en el costo por 1.000.",

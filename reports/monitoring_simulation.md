@@ -9,12 +9,12 @@ Se puntuaron 1110 registros de 999 inmuebles distintos; 111 llegaron de nuevo co
 
 ## 1. Al puntuar cada lote (PSI y CSI)
 
-| Semana | Fecha | ¿Falla inyectada? | Registros | PSI de predicciones | Variables en alerta | Alertas | Acción |
-|---|---|---|---|---|---|---|---|
-| 1 | 2026-01-05 | no | 250 | 0.007 (ok) | - | 0 | ninguna |
-| 2 | 2026-01-12 | no | 287 | 0.015 (ok) | - | 0 | ninguna |
-| 3 | 2026-01-19 | **sí (simulada)** | 287 | 0.406 (alert) | lotSizeSqFt | 2 | Detener la gestión con la estimación para ese lote (todo a revisión), revisar la ingesta de la fuente (unidades, columnas, ciudad o tipo nuevos) y reprocesar si fue un error de datos. No reentrenar hasta descartar un error de datos. |
-| 4 | 2026-01-26 | no | 286 | 0.010 (ok) | - | 0 | ninguna |
+| Semana | Fecha | ¿Falla inyectada? | Registros | PSI de predicciones | Variables en alerta | Sobre el umbral JS | Alertas | Acción |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-01-05 | no | 250 | 0.007 (ok) | - | - | 0 | ninguna |
+| 2 | 2026-01-12 | no | 287 | 0.015 (ok) | - | - | 0 | ninguna |
+| 3 | 2026-01-19 | **sí (simulada)** | 287 | 0.406 (alert) | lotSizeSqFt | predicción (0.070 > 0.010), lotSizeSqFt (0.712 > 0.016) | 2 | Detener la gestión con la estimación para ese lote (todo a revisión), revisar la ingesta de la fuente (unidades, columnas, ciudad o tipo nuevos) y reprocesar si fue un error de datos. No reentrenar hasta descartar un error de datos. |
+| 4 | 2026-01-26 | no | 286 | 0.010 (ok) | - | - | 0 | ninguna |
 
 ## 2. Cuando llegan los precios: early release (al 2026-02-09, 404 precios)
 
@@ -45,6 +45,7 @@ Con los 999 precios cruzados: acierto global 58.8%; acierto de los no revisados 
 ## Cómo leerlo
 
 - PSI y CSI avisan **al puntuar**, sin esperar el precio: son la señal temprana. En la semana con la falla se disparan; en las demás no.
+- Jensen-Shannon es una segunda señal: su umbral sale de lotes del mismo tamaño tomados del entrenamiento. No cambia la acción.
 - El desempeño real llega con semanas de rezago y confirma si la falla costó acierto.
 - La muestra de auditoría (5% de los no revisados, al azar) mide el acierto de lo que se gestiona con la estimación sin el sesgo de la revisión; su costo de revisión ya está incluido en el costo por 1.000.
 - Los umbrales y las acciones viven en `config/monitoring.yaml`.

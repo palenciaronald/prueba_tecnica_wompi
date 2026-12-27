@@ -12,7 +12,7 @@ import pandas as pd
 from pricerange.config import ROOT, load_config
 from pricerange.data import SchemaError
 from pricerange.evaluation.metrics import accuracy, mean_rank_error, qwk, within_one
-from pricerange.monitoring.drift import csi, prediction_psi
+from pricerange.monitoring.drift import csi, js_table, prediction_psi
 from pricerange.monitoring.joins import latest_prediction_before_sale
 from pricerange.predict import load_artifact
 
@@ -80,6 +80,7 @@ def batch_stability(preds: pd.DataFrame, scored_input: pd.DataFrame | None, meta
                 report["alerts"].append(f"CSI {k} {v['value']:.3f} ({v['status']})")
     else:
         report["notes"].append("No input CSV given: CSI not computed.")
+    report["js"] = js_table(scored_input, pred_idx.to_numpy(), ref, cfg["js"])
     return report
 
 
