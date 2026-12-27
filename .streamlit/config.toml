@@ -1,0 +1,10 @@
+# Theme of the app (Streamlit reads this folder)
+[theme]
+base = "light"
+primaryColor = "#01845C"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEFAEE"
+textColor = "#1C2B26"
+
+[browser]
+gatherUsageStats = false
